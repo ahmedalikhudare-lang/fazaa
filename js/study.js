@@ -26,14 +26,15 @@ export function player(id,title,by,extra,at=0,now=false){
 const chips=(n,names,draw)=>el('div',{class:'units',role:'group','aria-label':'الوحدات'},Array.from({length:n},(_,i)=>el('button',{'aria-pressed':String(S.unit===i+1),onclick:()=>{S.unit=i+1;keep();draw()}},'الوحدة '+(i+1))));
 const uname=(u,t)=>el('p',{class:'uname'},`الوحدة ${u}: `,el('bdi',{class:'en'},t));
 
-// التحديد: صفحات الكتاب محددة ومحلولة
+// التحديد: صفحات الكتاب محددة ومحلولة، وتحت الصفحة ملاحظاتها أو ترجمة كلماتها
+const under=n=>el('div',{class:'bn'},el('h4',{},n.t),n.s?el('p',{class:'muted small'},n.s):null,el('ul',{class:n.w?'w':null},n.e.map(([a,b])=>el('li',{},el('span',{dir:'ltr'},a),b?el('span',{class:'a'},b):null))));
 export function spec(it,t){
  const box=el('section',{class:'stack'+(it.visible?'':' draft')});
  json(it.data.src).then(d=>{(function draw(){
   const list=d.pages.filter(p=>p.u===S.unit),z=list.map(p=>({src:p.img,alt:`صفحة ${p.p} محددة ومحلولة`,cap:'صفحة '+p.p}));
-  box.replaceChildren(el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},`${count(d.pages.length,'صفحة','صفحتين','صفحات','صفحة')} من الكتاب. اضغط على الصفحة تكبر.`)),el('a',{class:'btn',href:d.pdf,target:'_blank',rel:'noopener'},'كل الصفحات PDF')),
+  box.replaceChildren(el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},`${count(d.pages.filter(p=>!p.h).length,'صفحة','صفحتين','صفحات','صفحة')} من الكتاب. اضغط على الصفحة تكبر.`)),el('a',{class:'btn',href:d.pdf,target:'_blank',rel:'noopener'},'كل الصفحات PDF')),
    chips(d.names.length,d.names,draw),uname(S.unit,d.names[S.unit-1]),
-   el('div',{class:'sheets'},list.map((p,i)=>el('figure',{},el('button',{'aria-label':'كبّر صفحة '+p.p,onclick:()=>zoom(z,i)},el('img',{src:p.img,alt:z[i].alt,width:1364,height:1754,loading:i?'lazy':'eager'})),el('figcaption',{},el('b',{},'صفحة '+p.p),el('p',{},...bidi(p.t)))))),...[t(it)].filter(Boolean))})()}).catch(()=>box.append(fail()));
+   el('div',{class:'sheets'},list.map((p,i)=>el('figure',{},el('button',{'aria-label':'كبّر صفحة '+p.p,onclick:()=>zoom(z,i)},el('img',{src:p.img,alt:z[i].alt,width:1364,height:p.h||1754,loading:i?'lazy':'eager'})),el('figcaption',{},el('b',{},'صفحة '+p.p),el('p',{},...bidi(p.t)),p.n?.map(under))))),...[t(it)].filter(Boolean))})()}).catch(()=>box.append(fail()));
  return box}
 
 // الشرح: مقاطع الوحدة، ثم كل قاعدة وأسئلتها تحتها
