@@ -1,0 +1,32 @@
+/* الملخصات المكتوبة ومقاطع الفصول */
+sub,sup{font-size:.7em;line-height:0}
+@media(min-width:760px){.units.chs{grid-template-columns:repeat(7,1fr)}}
+@media(max-width:759px){.units.chs{grid-template-columns:repeat(4,1fr)}}
+.units.chs button{font-size:clamp(13px,3.7vw,17px);white-space:nowrap}
+.cname{background:var(--desk);width:fit-content;padding-inline-end:12px}
+.cname h3{font-family:FzD,Fz,serif;font-size:clamp(20px,4.6vw,25px)}
+[data-s=chem] .ruled h2,[data-s=chem] .ruled .stack>div>p,[data-s=chem] .ruled .bar2 p{background:var(--desk);width:fit-content}
+.nts summary{grid-template-columns:auto 1fr auto;gap:4px 12px}
+.nts .nl{font-size:18px;background:var(--fill);color:var(--ink);border-radius:8px;padding:1px 10px;font-variant-numeric:tabular-nums}
+.nts .lt{font-weight:700;font-size:clamp(18px,4.4vw,21px);line-height:1.4}
+.nts .rb{gap:18px}
+.jump button{background:var(--fill)}.jump [aria-pressed=true]{background:var(--c);color:#fff}
+.nts .vid{max-width:640px}
+.nb{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}.nb+.nb{border-top:1.5px solid var(--line);padding-top:16px}
+.nb h4{font-size:19px;color:light-dark(var(--c),#d9c8ff)}
+.nb ul,.nb ol{display:grid;gap:9px;line-height:1.75}
+.pt{list-style:none}.pt li{position:relative;padding-inline-start:18px;overflow-wrap:anywhere}
+.pt li:not(.n,.w,.x)::before{content:"";position:absolute;inset-inline-start:2px;top:.74em;width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pt .n,.pt .w,.pt .x{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:baseline;padding-inline-start:0}
+.tg{font-size:14px;line-height:1.6;border-radius:7px;padding:0 9px;min-width:62px;text-align:center}
+.n .tg{background:var(--mark);color:light-dark(#16213e,#fff)}.w .tg{background:light-dark(#ffd9e6,#7a2747)}.x .tg{background:light-dark(#d5f2dc,#1f5a35)}
+.nb .st{list-style:decimal;padding-inline-start:28px}.st li::marker{font-weight:700;color:light-dark(var(--c),#d9c8ff)}
+.law{background:var(--fill);border-radius:10px;padding:9px 14px;font-weight:700;font-size:18px;text-align:center;overflow-wrap:anywhere}
+.tw{overflow-x:auto;border-radius:10px;border:1.5px solid var(--line)}
+.nt{border-collapse:collapse;width:100%;line-height:1.55}.nt.big{min-width:520px}
+.nt th,.nt td{padding:8px 10px;text-align:start;border-bottom:1px solid var(--line);vertical-align:top}
+.nt thead th{background:var(--c);color:#fff;font-size:15px}.nt tbody tr:last-child>*{border-bottom:0}
+.nt tbody th{background:var(--fill)}
+.veil .df .d{background:var(--line);color:transparent;border-radius:6px;cursor:pointer;user-select:none}.veil .df .d *{color:transparent;background:none}
+.veil .df.on .d{background:none;color:inherit}.veil .df.on .d *{color:inherit}
+@media(max-width:480px){.nt th,.nt td{padding:7px 6px;font-size:14.5px}.nt thead th{font-size:14px}}

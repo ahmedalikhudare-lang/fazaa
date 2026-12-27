@@ -1,0 +1,47 @@
+import{SITE}from'./config.js';
+import{el,$,mmss,digits}from'./util.js';
+import{ICON,LOGO}from'./icons.js';
+import{SUBJECTS,subject}from'./subjects.js';
+import{api,isAdmin}from'./api.js';
+import*as pomo from'./pomodoro.js';
+import*as chat from'./chat.js';
+import*as account from'./account.js';
+import*as admin from'./admin.js';
+import*as content from'./content.js';
+const root=document.documentElement,view=$('#view');
+const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
+const now=()=>location.hash.slice(1).split('-');
+let runLink;
+function top(){
+ const[p]=now(),me=api.me(),link=(h,ic,t)=>el('a',{href:'#'+h,'aria-current':p===h?'page':null,html:ICON[ic]+'<span></span>'},''),nav=el('nav',{'aria-label':'الموقع'});
+ for(const[h,i,t]of[['pomodoro','clock','البومودورو'],['chat','chat','الشات'],['account','user',me?me.name.split(' ')[0]:'دخول']]){const a=link(h,i);a.querySelector('span').textContent=t;nav.append(a);if(h==='pomodoro')runLink=a}
+ const b=el('button',{class:'ic','aria-label':dark()?'الوضع النهاري':'الوضع الليلي',html:ICON[dark()?'sun':'moon'],onclick:()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('fz-theme',root.dataset.theme)}catch(e){}top()}});
+ $('#top').replaceChildren(el('div',{class:'in'},el('a',{class:'logo',href:'#home',html:LOGO+'<span></span>'}),nav,b));$('#top .logo span').textContent=SITE.name;
+ $('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor;pill()}
+function pill(){if(!runLink)return;runLink.classList.toggle('run',pomo.S.on);runLink.querySelector('span').textContent=pomo.S.on?mmss(pomo.left()):'البومودورو';document.title=(pomo.S.on?mmss(pomo.left())+' ':'')+SITE.name}
+pomo.watch(pill);
+
+function home(){
+ const me=api.me(),clock=el('p',{class:'clock'}),crowd=el('p',{class:'crowd'},'…'),crowdt=el('p',{},'مسجلين في الموقع');
+ view.append(el('section',{class:'hero'},el('div',{class:'in'},el('div',{class:'txt'},el('h1',{},'الاختبارات قربت، ذاكر من المحدد'),el('p',{},'تحديدات الأستاذ، واختبارات تعلمك ليش الجواب صح، وشروحات مختارة. اختر دفترك وابدأ.')),
+   el('div',{class:'books'},SUBJECTS.map(s=>el('a',{class:'book',href:'#'+s.id,'data-s':s.id,'aria-label':s.long},el('span',{class:'cover',html:s.art()},el('span',{class:'tag'},el('b',{},s.name),el('span',{},'الاسم',el('i',{},me?me.name:''))))))))),
+  el('div',{class:'in'},el('div',{class:'desk'},el('section',{class:'panel'},el('h2',{},'ذاكر بالبومودورو'),clock,el('p',{},'ركز 25 دقيقة وارتاح 5. الوقت يمشي معك وأنت تتنقل في الموقع.'),el('a',{class:'btn main',href:'#pomodoro'},'افتح المؤقت')),
+    el('section',{class:'panel'},el('h2',{},'شات الدفعة'),crowd,crowdt,el('p',{},'اسأل وساعد غيرك. كتابة بس، والمراقب يمنع السب.'),el('a',{class:'btn main',href:me?'#chat':'#account-new'},me?'ادخل الشات':'أنشئ حسابك')))));
+ api.members().then(n=>{crowd.textContent=n;crowdt.textContent=n===0?'كن أول واحد يسجل':n===1?'مسجل في الموقع':n===2?'مسجلين في الموقع':n<11?'مسجلين في الموقع':'مسجل في الموقع'}).catch(()=>{crowd.hidden=crowdt.hidden=true});
+ return pomo.watch(()=>{digits(clock,mmss(pomo.left()));clock.style.setProperty('--done',pomo.progress()+'%')})}
+
+let leave=null,turn=0;
+async function route(){
+ const my=++turn;leave?.();leave=null;const[p,q]=now(),s=subject(p);
+ if(s)root.dataset.s=p;else delete root.dataset.s;view.replaceChildren();top();scrollTo(0,0);
+ if(!api.live)view.append(el('div',{class:'note'},el('div',{class:'in'},'معاينة للتصميم: السيرفر ما انربط للحين، فالتسجيل والشات يشتغلون على جهازك بس. أول حساب تسويه يصير أدمن.')));
+ const box=el('div');let out;
+ try{if(s){view.append(box);out=await content.page(box,p,q)}
+  else if(p==='chat'){view.append(box);out=chat.page(box)}else if(p==='pomodoro'){view.append(box);out=pomo.page(box)}
+  else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
+ }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}
+ if(my!==turn){typeof out==='function'&&out();return}leave=typeof out==='function'?out:null}
+$('#foot').append(el('div',{class:'in'},el('p',{},'هذا الموقع صدقة. لا تنسونا من دعواتكم.'),el('p',{class:'small'},'الخط: ثمانية')));
+$('[data-skip]').onclick=e=>{e.preventDefault();view.focus()};
+addEventListener('hashchange',route);api.onme(()=>{content.forget();route()});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',top);route();

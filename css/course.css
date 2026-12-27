@@ -1,0 +1,9 @@
+/* شرح الكتاب من يوتيوب */
+.chaps{grid-template-columns:repeat(2,1fr)}
+@media(min-width:760px){.chaps{grid-template-columns:repeat(4,1fr)}}
+.les{display:grid;align-content:start}
+.ln{display:inline-block;margin-left:8px;font-variant-numeric:tabular-nums}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:4px}
+.pick button{display:grid;gap:2px;justify-items:center;padding:8px 4px;font-size:clamp(13.5px,3.7vw,15px);line-height:1.35;background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--line)}
+.pick span{font-size:14px;font-variant-numeric:tabular-nums}
+.pick [aria-pressed=true]{background:var(--c);color:#fff;box-shadow:none}

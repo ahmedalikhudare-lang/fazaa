@@ -1,0 +1,40 @@
+// صفحة المادة: التحديد والشروحات والملخصات والتدريبات والاختبارات
+import{el,toast}from'./util.js';
+import{api,isAdmin}from'./api.js';
+import{KINDS,subject}from'./subjects.js';
+import*as quiz from'./quiz.js';
+import{course}from'./course.js';
+import{spec,lessons,drills,match,player,zoom}from'./study.js';
+import*as exam from'./exam.js';
+import{notes,chapters}from'./notes.js';
+export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})(?![\w-])/)||[])[1]||null;
+let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=await api.items();
+export const forget=()=>cache=null;
+// نص بسيط: # عنوان، - نقطة، ==تحديد==
+export function rich(t){const inline=s=>s.split(/(==.+?==)/).map(x=>/^==.+==$/.test(x)?el('mark',{},x.slice(2,-2)):x);
+ return el('div',{class:'body'},String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l[0]==='#'?el('h3',{},inline(l.replace(/^#+\s*/,''))):l[0]==='-'?el('p',{},'• ',inline(l.replace(/^-\s*/,''))):el('p',{},inline(l))))}
+export function sure(label,f){let on=false,t;const b=el('button',{type:'button',onclick:async()=>{if(!on){on=true;b.textContent='متأكد؟ اضغط مرة ثانية';t=setTimeout(()=>{on=false;b.textContent=label},3500);return}clearTimeout(t);b.disabled=true;try{await f()}catch(e){toast('ما ضبطت. جرب مرة ثانية.');b.disabled=false}}},label);return b}
+export const tools=redraw=>it=>!isAdmin()?null:el('div',{class:'adm'},el('b',{},it.visible?'منشور للكل':'مسودة، ما يشوفها إلا أنت'),
+ el('button',{class:it.visible?'':'main',onclick:async e=>{e.target.disabled=true;try{await api.editItem(it.id,{visible:!it.visible});forget();toast(it.visible?'انخفى عن الطلاب.':'انتشر للكل.')}catch(x){toast('ما ضبطت. جرب مرة ثانية.')}redraw()}},it.visible?'أخفِه':'انشر'),sure('احذف',async()=>{await api.dropItem(it.id);forget();toast('انحذف.');redraw()}));
+const doc=t=>it=>{const z=(it.data.images||[]).map((s,i)=>({src:s,alt:`${it.title}، صفحة ${i+1}`,cap:it.data.caps?.[i]||`صفحة ${i+1}`}));return el('section',{class:'item'+(it.visible?'':' draft')},el('h2',{},it.title),it.data.body?rich(it.data.body):null,
+ z.length?el('div',{class:'pages'},z.map((x,i)=>el('figure',{},el('button',{'aria-label':'كبّر '+x.cap,onclick:()=>zoom(z,i)},el('img',{src:x.src,alt:x.alt,loading:'lazy'})),it.data.caps?el('figcaption',{},el('b',{},x.cap)):null))):null,
+ it.data.files?.map(f=>el('a',{class:'btn',href:f,target:'_blank',rel:'noopener',style:'justify-self:start'},'افتح ملف PDF')),t(it))};
+const video=t=>it=>{const id=ytid(it.data.url);return id?player(id,it.title,it.data.by,t(it)):el('p',{class:'err'},'رابط المقطع ما هو مضبوط: '+it.title)};
+
+export async function page(root,id,part){
+ const s=subject(id),tabs=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS,kind=tabs.find(k=>k.id===(part||s.first||'spec'));let all;
+ try{all=(await items()).filter(i=>i.subject===id)}catch(e){root.append(el('div',{class:'in page'},el('p',{class:'err'},'ما وصلنا للسيرفر. تأكد من النت وحدّث الصفحة.')));return}
+ const quizzes=all.filter(i=>i.kind==='quiz'),pool=[...quizzes,...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
+ if(part==='match')return match(root,id);if(part==='pairs')return exam.pairs(root,id);
+ if(part==='run')return exam.run(root,pool,id);if(part==='learn')return quiz.learn(root,pool,id);
+ const k=kind||tabs[0],box=el('div',{class:'in stack'});
+ root.append(el('section',{class:'head'},el('div',{class:'in'},el('h1',{},s.long),el('div',{class:'pic',html:s.art()}))),
+  el('nav',{class:'in tabs','aria-label':'أقسام المادة'},tabs.map(x=>el('a',{href:`#${id}-${x.id}`,'aria-current':x===k?'page':null},x.name))),el('div',{class:'ruled page'},box));
+ async function draw(){
+  const mine=(await items()).filter(i=>i.subject===id&&i.kind===k.id),t=tools(draw);box.replaceChildren();
+  if(!mine.length){box.append(el('div',{class:'empty'},el('p',{},k.empty),isAdmin()?el('a',{class:'btn main',href:'#admin'},'أضف '+k.one):k.id!=='spec'?el('a',{class:'btn',href:`#${id}-spec`},'شوف التحديدات'):el('a',{class:'btn',href:'#pomodoro'},'ذاكر بالبومودورو')));return}
+  if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)];box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
+  if(k.id==='drill')return box.append(...mine.map(i=>i.data.book?exam.words(i,t,id):drills(i,t,id)));
+  if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
+  box.append(el('div',{class:'stack'},mine.map(i=>i.data.src?(k.id==='sum'?notes:spec)(i,t):doc(t)(i))))}
+ await draw()}

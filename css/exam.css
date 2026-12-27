@@ -1,0 +1,21 @@
+/* اختبارات الكتاب والتايمر وقسم المفردات */
+@media(min-width:760px){.units.nine{grid-template-columns:repeat(9,1fr)}}
+[data-s=bio] .modes>.mode:last-child:nth-child(5){grid-column:1/-1}
+@media(min-width:860px){[data-s=bio] .modes:has(>.mode:nth-child(5)){grid-template-columns:repeat(5,1fr)}[data-s=bio] .modes>.mode:last-child:nth-child(5){grid-column:auto}}
+.units.nine button{white-space:nowrap;font-size:clamp(15px,4vw,17px)}
+.when{display:grid;gap:8px}.when h3{background:var(--desk);width:fit-content}
+.times{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+.times button{padding-inline:4px;white-space:nowrap;font-size:clamp(14px,3.8vw,17px);background:var(--sheet);box-shadow:inset 0 0 0 1.5px var(--line)}
+.times [aria-pressed=true]{background:var(--c);color:#fff;box-shadow:none}
+.modes.duo{grid-template-columns:repeat(2,1fr)}.go{justify-self:stretch}
+.timer{display:grid;gap:6px;margin-top:14px;padding:10px 14px;border-radius:12px;background:var(--fill)}
+.timer>div:first-child{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.timer b{font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums;direction:ltr}
+.timer.low{background:var(--no)}.timer.low .bar i{background:var(--nol)}.timer.off .bar{display:none}
+.late{background:var(--no);padding:10px 14px;border-radius:10px;justify-self:start}
+.ideas{display:grid;gap:8px}.ideas li{background:var(--sheet);border:1.5px solid var(--line);border-radius:12px;padding:12px 16px}
+.wl.defs li{grid-template-columns:minmax(0,4fr) minmax(0,8fr);align-items:start}
+.wl.masked li{cursor:pointer}.wl.masked .m{visibility:hidden}.wl.masked .m.on{visibility:visible}
+.match.defs{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}.match.defs .mc:last-child button{font-size:16px;font-weight:400;line-height:1.5;justify-content:flex-start;text-align:start}
+[data-s=bio] .ruled :is(h2,h3,.stack>div>p){background:var(--desk);width:fit-content}
+[data-s=bio] .ruled button:disabled{opacity:1;background:var(--desk);color:color-mix(in srgb,var(--soft) 60%,var(--desk));box-shadow:inset 0 0 0 1.5px var(--line)}
