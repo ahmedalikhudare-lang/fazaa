@@ -44,7 +44,7 @@ function english(){
 export const SUBJECTS=[
  {id:'bio',name:'أحياء',long:'الأحياء',art:bio,tabs:{spec:{},quiz:{},drill:{name:'المفردات',one:'مفردات'}}},
  {id:'chem',name:'كيمياء',long:'الكيمياء',art:chem},
- {id:'phys',name:'فيزياء',long:'الفيزياء',art:physics},
+ {id:'phys',name:'فيزياء',long:'الفيزياء',art:physics,tabs:{spec:{},video:{},sum:{},drill:{},quiz:{}}},
  {id:'math',name:'رياضيات',long:'الرياضيات',art:math},
  {id:'kif',name:'كفايات',long:'الكفايات اللغوية',art:arabic},
  {id:'eng',name:'إنجليزي',long:'اللغة الإنجليزية',art:english}];

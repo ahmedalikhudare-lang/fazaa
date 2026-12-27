@@ -9,6 +9,8 @@ import*as exam from'./exam.js';
 import{notes,chapters}from'./notes.js';
 import{sheet}from'./sheet.js';
 import{solved}from'./solved.js';
+import{marks}from'./marks.js';
+import{problems}from'./prob.js';
 export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})(?![\w-])/)||[])[1]||null;
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=await api.items();
 export const forget=()=>cache=null;
@@ -38,7 +40,7 @@ export async function page(root,id,part){
   if(!mine.length){box.append(el('div',{class:'empty'},el('p',{},k.empty),isAdmin()?el('a',{class:'btn main',href:'#admin'},'أضف '+k.one):k.id!=='spec'?el('a',{class:'btn',href:`#${id}-spec`},'شوف التحديدات'):el('a',{class:'btn',href:'#pomodoro'},'ذاكر بالبومودورو')));return}
   if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)];box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
-  if(k.id==='drill')return box.append(...mine.map(i=>i.data.book?exam.words(i,t,id):drills(i,t,id)));
+  if(k.id==='drill')return box.append(...mine.map(i=>i.data.prob?problems(i,t):i.data.book?exam.words(i,t,id):drills(i,t,id)));
   if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
-  box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.solved?solved:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
+  box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.solved?solved:i.data.marks?marks:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
  await draw()}

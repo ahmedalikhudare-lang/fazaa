@@ -66,7 +66,8 @@ const figure=q=>q.img?el('img',{class:'qi',src:q.img,alt:'صورة السؤال'
 const order=q=>q.s?[...q.o].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):mix(q.o);
 const lead=q=>q.i||q.b?el('p',{class:'lead'},q.i?el('span',{},...say(q.i)):null,q.b?el('span',{class:'tagb'},lang(q).mark):null):null;
 const title=(q,tag='h1')=>put(el(tag,{class:'q',style:'font-family:inherit',tabIndex:-1}),(q.o||q.i?'':lang(q).tfq)+q.q,q);
-const reason=q=>[q.w&&el('p',{},el('b',{},lang(q).why),put(el('span'),q.w,q)),q.e&&el('p',{},el('b',{},lang(q).mem),put(el('span'),q.e,q))].filter(Boolean);
+// pg: صورة الصفحة من الكتاب، تطلع بعد الجواب
+const reason=q=>[q.w&&el('p',{},el('b',{},lang(q).why),put(el('span'),q.w,q)),q.e&&el('p',{},el('b',{},lang(q).mem),put(el('span'),q.e,q)),q.pg&&el('button',{class:'line pg',onclick:()=>import('./study.js').then(m=>m.zoom([{src:q.pg,alt:'صورة السؤال من الكتاب',cap:'من الكتاب'}]))},'شوفها في الكتاب')].filter(Boolean);
 const choices=(q,order)=>el('div',{class:'opts'},order.map(t=>{const b=put(el('button',{}),t,q);b._t=t;return b}));
 // لوحة وصّل. تخلص لما تتوصل كل الكلمات، وصح إذا ما غلط ولا مرة
 function board(q,end){
