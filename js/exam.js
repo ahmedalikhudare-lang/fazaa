@@ -3,7 +3,7 @@
 import{el,store,mix,count,mmss}from'./util.js';
 import*as quiz from'./quiz.js';
 import{gain}from'./xp.js';
-import{json}from'./study.js';
+import{json,zoom}from'./study.js';
 const{P,save,load,start,study,head,go,N}=quiz;
 const S=Object.assign({ch:1,pages:[],sec:45},store.get('fz-exam',{})),keep=()=>store.set('fz-exam',S);
 const SEC={review:'مراجعة الفصل',std:'اختبار مقنن',voc:'مراجعة المفردات',idea:'المفاهيم الرئيسية'},EXAM=['review','std'];
@@ -57,7 +57,7 @@ export async function run(root,pool,s){
  const id=setInterval(show,250);show();
  return()=>{clearInterval(id);if(live())save()}}
 
-// التحديد محلول: كل أسئلة الفصل صفحة صفحة، بترتيب خيارات الكتاب، والجواب مظلل بالأخضر
+// التحديد محلول: ورق الكتاب نفسه محدد ومظلل، أو الأسئلة مكتوبة بترتيب خيارات الكتاب والجواب بالأخضر
 const num=q=>+(q.i.match(/السؤال (\d+)/)||[])[1]||0;
 export function marked(it,t){
  const box=el('section',{class:'stack'+(it.visible?'':' draft')});
@@ -68,9 +68,12 @@ export function marked(it,t){
     el('ul',{class:'bko'+(q.s?' few':'')},o.map((x,i)=>el('li',{class:i===q.a?'r':null},el('span',{},x),i===q.a?el('b',{role:'img','aria-label':'الجواب الصح'},'✓'):null))))};
   (function draw(top){
    chosen(d,has);
+   const paper=d.sheets?.length&&S.view!=='list',sheets=(d.sheets||[]).filter(x=>x.ch===S.ch),z=sheets.map(x=>({src:x.img,alt:`صفحة ${x.p} من الكتاب محددة ومحلولة`,cap:'صفحة '+x.p}));
    const mine=parts.filter(p=>p.ch===S.ch),next=d.chapters.find(c=>c.n>S.ch&&has(c.n)),nav=chapters(d,has,()=>draw());
-   box.replaceChildren(...[el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'كل سؤال محدد من الكتاب، والجواب الصح مظلل بالأخضر.')),nav,cname(d),
-    ...mine.map(p=>el('section',{class:'bkp'},el('h3',{},`صفحة ${p.p}، ${p.t||SEC[p.sec]}`),el('ol',{},p.q.map(one)))),
+   box.replaceChildren(...[el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},paper?'ورق الكتاب نفسه، والجواب الصح مظلل بالأخضر. اضغط على الصفحة تكبر.':'كل سؤال محدد من الكتاب، والجواب الصح مظلل بالأخضر.')),d.pdf?el('a',{class:'btn',href:d.pdf,target:'_blank',rel:'noopener'},'كل الصفحات PDF'):null),
+    d.sheets?.length?set('طريقة العرض',[['book','ورق الكتاب'],['list','أسئلة مكتوبة']],paper?'book':'list',v=>{S.view=v;keep();draw()}):null,nav,cname(d),
+    paper?el('div',{class:'sheets'},sheets.map((x,i)=>el('figure',{},el('button',{'aria-label':'كبّر صفحة '+x.p,onclick:()=>{zoom(z,i);document.querySelector('dialog.zoom .zi').style.direction='rtl'}},el('img',{src:x.img,alt:z[i].alt,width:x.w,height:x.h,loading:i?'lazy':'eager'})),el('figcaption',{},el('b',{},'صفحة '+x.p),el('p',{},x.t))))):null,
+    ...(paper?[]:mine).map(p=>el('section',{class:'bkp'},el('h3',{},`صفحة ${p.p}، ${p.t||SEC[p.sec]}`),el('ol',{},p.q.map(one)))),
     el('div',{class:'row'},el('a',{class:'btn main',href:`#${it.subject}-quiz`},'اختبر نفسك في الفصل '+S.ch),next?el('button',{onclick:()=>{S.ch=next.n;S.pages=[];keep();draw(true)}},'الفصل '+next.n):null),t(it)].filter(Boolean));
    if(top)nav.scrollIntoView({block:'center'})})()}).catch(e=>{console.error(e);box.append(fail())});
  return box}
