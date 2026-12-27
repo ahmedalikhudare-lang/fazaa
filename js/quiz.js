@@ -1,5 +1,17 @@
 // الاختبارات: تلميح، ماني عارف، ليش، حفظ محلول، أرقام للتنقل، والغلط يرجع آخر الاختبار
 import{el,store,mix,count,say,ltr}from'./util.js';
+// كلام شاشة الاختبار. مادة الإنجليزي كلها بالإنجليزي، والباقي بالعربي
+const AR={tf:['صح','خطأ'],exit:'خروج',of:(a,b)=>`${a} من ${b}`,qof:(a,b)=>`سؤال ${a} من ${b}`,nums:'أرقام الأسئلة',mark:'محدد في الكتاب',why:'ليش؟ ',mem:'احفظ: ',tfq:'صح أو خطأ: ',
+ hint:'تلميح',dunno:'ماني عارف',next:'السؤال التالي',prev:'السابق',res:'شوف نتيجتك',yes:'صح عليك',none:'ولا يهمك، هذا جوابه.',no:'غلط، شوف ليش.',none2:'ولا يهمك، هذا جوابه. بيرجع لك آخر الاختبار.',no2:'غلط، وبيرجع لك آخر الاختبار.',done:'جاوبت هذا السؤال.',
+ again:n=>'من اللي غلطت فيها، باقي '+n,full:'كاملة، القاعدة صارت عندك.',saved:'اللي غلطت فيها انحفظت في «أخطائي» داخل الاختبارات.',redo:'أعدها',redoBad:n=>'أعد الغلط، '+N(n),badName:'أعد اللي غلطت فيها',ans:'الجواب: ',
+ line:f=>f===1?'كاملة! هذا القسم في جيبك.':f>=.85?'ممتاز، باقي لمسة بسيطة.':f>=.6?'شغل طيب. راجع اللي تحت وأعدها.':'عادي، الغلط هنا أحسن من الغلط في الورقة. احفظها محلولة وارجع.',
+ back:{quiz:'رجوع للاختبارات',drill:'رجوع للتدريبات',video:'رجوع للشرح'},learn:n=>'احفظ: '+n,show:'أظهر الأجوبة',hide:'غطِّ الأجوبة وسمّع لنفسك',tell:'قل الجواب في نفسك، وبعدها اضغط أي خيار يطلع لك الصح.',ready:'حفظتها، اختبرني'};
+const EN={tf:['True','False'],exit:'Exit',of:(a,b)=>`${a} of ${b}`,qof:(a,b)=>`Question ${a} of ${b}`,nums:'Question numbers',mark:'From your book',why:'Why? ',mem:'Remember: ',tfq:'True or false: ',
+ hint:'Hint',dunno:'I don’t know',next:'Next question',prev:'Back',res:'See your score',yes:'Correct!',none:'No problem. This is the answer.',no:'Not correct. Here is why.',none2:'No problem. This is the answer. You will see it again at the end.',no2:'Not correct. You will see it again at the end.',done:'You answered this question.',
+ again:n=>`From your mistakes, ${n} left`,full:'All correct. You know this rule.',saved:'Your mistakes are saved in the tests section.',redo:'Try again',redoBad:n=>`Try my mistakes again (${n})`,badName:'My mistakes',ans:'Answer: ',
+ line:f=>f===1?'All correct! You are ready.':f>=.85?'Excellent. You are almost there.':f>=.6?'Good work. Read your mistakes and try again.':'It’s OK. Study the answers first, and then try again.',
+ back:{quiz:'Back to tests',drill:'Back to practice',video:'Back to the lesson'},learn:n=>'Study: '+n,show:'Show the answers',hide:'Hide the answers',tell:'Say the answer to yourself, and then press any choice to see it.',ready:'I’m ready. Test me'};
+const speak=ids=>ids.length&&ids.every(i=>Q.get(i)?.en)?EN:AR,face=T=>T===EN?{dir:'ltr',lang:'en'}:{},named=(T,n)=>T===EN&&!ltr(n)?'English test':n;
 const K='fz-quiz';
 export const P=Object.assign({best:{},miss:[],run:null,learn:null,know:{}},store.get(K,{}));
 export const save=()=>store.set(K,P);
@@ -7,16 +19,15 @@ const files=new Map();export const Q=new Map();
 export async function load(item){
  if(files.has(item.id))return files.get(item.id);
  const src=item.src||item.data?.src,d=src?await fetch(src).then(r=>{if(!r.ok)throw 0;return r.json()}):item.data.quiz;
- d.parts.forEach((p,i)=>p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${j}`;q.html=d.html;q.mk=d.mk;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)}));
+ d.parts.forEach((p,i)=>p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)}));
  files.set(item.id,d);return d}
 const put=(n,t,q)=>{q.html?n.innerHTML=t:q.mk?n.replaceChildren(...say(t)):n.textContent=t;if(q.mk&&ltr(t))n.dir='ltr';return n};
-const right=q=>q.k==='T'?'صح':q.k==='F'?'خطأ':q.o[0];
+const lang=q=>q.en?EN:AR,right=q=>q.k==='T'?lang(q).tf[0]:q.k==='F'?lang(q).tf[1]:q.o[0];
 export const N=n=>count(n,'سؤال','سؤالين','أسئلة','سؤال');
 export const go=(s,v)=>{const h='#'+s+'-'+v;if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=h};
 // يبدأ اختبار أو حفظ من أي مكان في الموقع، و back القسم اللي يرجع له
 export function start(s,name,ids,{key,back='quiz'}={}){P.run={s,name,ids:mix(ids),ok:[],bad:[],key,back};P.run.queue=[...P.run.ids];save();go(s,'run')}
 export function study(s,name,ids,{key,back='quiz'}={}){P.learn={s,name,ids,i:0,hide:false,key,back};save();go(s,'learn')}
-const BACK={quiz:'رجوع للاختبارات',drill:'رجوع للتدريبات',video:'رجوع للشرح'};
 const known=(q,yes)=>{if(q.word)P.know[q.word]=yes?(P.know[q.word]||0)+1:0};
 const note=(id,yes)=>{const q=Q.get(id);known(q,yes);if(!yes&&!P.miss.includes(id))P.miss.push(id)};
 
@@ -32,84 +43,84 @@ export async function list(root,items,s,tools,pool=items){
   let d;try{d=await load(it)}catch(e){cards.push(el('section',{class:'item'},el('h2',{},it.title),el('p',{class:'err'},'ما قدرنا نفتح هذا الاختبار. حدّث الصفحة وجرب مرة ثانية.'),tools(it)));continue}
   const ids=d.parts.map(p=>p.q.map(q=>q.id)),one=d.parts.length===1;if(it.visible)all.push(...ids.flat());
   cards.push(el('section',{class:'item'+(it.visible?'':' draft')},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.note||'',ids.length>1?[it.data.note?'، ':'',N(ids.flat().length)]:'')),
-   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back:'quiz'}))),tools(it)))}
+   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back:'quiz'}))),tools(it)))}
  const miss=P.miss.filter(i=>Q.has(i)&&pool.some(x=>i.startsWith(x.id+'|')));
  if(!all.length)all=[...Q.keys()].filter(i=>items.some(x=>i.startsWith(x.id+'|')));
- const go40=(name,x)=>()=>start(s,name,mix(x).slice(0,40));
+ const go40=(name,en,x)=>()=>start(s,speak(x)===EN?en:name,mix(x).slice(0,40));
  root.append(el('div',{class:'row'},P.run?.s===s&&P.run.queue.length?el('button',{class:'main',onclick:()=>go(s,'run')},'كمّل اختبارك'):null,
-  el('button',{onclick:go40('اختبار شامل',all)},'اختبار شامل، '+N(Math.min(40,all.length))),
-  el('button',{disabled:!miss.length,onclick:go40('مراجعة أخطائي',miss)},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),...cards)}
+  el('button',{onclick:go40('اختبار شامل','Mixed test',all)},'اختبار شامل، '+N(Math.min(40,all.length))),
+  el('button',{disabled:!miss.length,onclick:go40('مراجعة أخطائي','My mistakes',miss)},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),...cards)}
 
-const strip=(n,at,cls,pick)=>el('div',{class:'nums',role:'group','aria-label':'أرقام الأسئلة'},Array.from({length:n},(_,i)=>el('button',{class:cls(i),'aria-current':i===at?'true':null,onclick:()=>pick(i)},i+1)));
-export const head=(s,name,right,back)=>el('div',{class:'qh'},el('button',{onclick:()=>go(s,back||'quiz')},'خروج'),el('b',{},...say(name)),el('span',{class:'muted'},right));
+const strip=(n,at,cls,pick,T=AR)=>el('div',{class:'nums',role:'group','aria-label':T.nums},Array.from({length:n},(_,i)=>el('button',{class:cls(i),'aria-current':i===at?'true':null,onclick:()=>pick(i)},i+1)));
+export const head=(s,name,right,back,en)=>el('div',{class:'qh'},el('button',{onclick:()=>go(s,back||'quiz')},(en?EN:AR).exit),el('b',{},...say(name)),el('span',{class:'muted'},right));
 const figure=q=>q.img?el('img',{class:'qi',src:q.img,alt:'صورة السؤال'}):null;
 // خيارات الحروف والأرقام (s) تطلع بترتيبها مو مخلوطة
 const order=q=>q.s?[...q.o].sort((a,b)=>a.localeCompare(b,'en',{numeric:true})):mix(q.o);
-const lead=q=>q.i||q.b?el('p',{class:'lead'},q.i?el('span',{},...say(q.i)):null,q.b?el('span',{class:'tagb'},'محدد في الكتاب'):null):null;
-const title=(q,tag='h1')=>put(el(tag,{class:'q',style:'font-family:inherit',tabIndex:-1}),(q.o||q.i?'':'صح أو خطأ: ')+q.q,q);
-const reason=q=>[q.w&&el('p',{},el('b',{},'ليش؟ '),put(el('span'),q.w,q)),q.e&&el('p',{},el('b',{},'احفظ: '),put(el('span'),q.e,q))].filter(Boolean);
+const lead=q=>q.i||q.b?el('p',{class:'lead'},q.i?el('span',{},...say(q.i)):null,q.b?el('span',{class:'tagb'},lang(q).mark):null):null;
+const title=(q,tag='h1')=>put(el(tag,{class:'q',style:'font-family:inherit',tabIndex:-1}),(q.o||q.i?'':lang(q).tfq)+q.q,q);
+const reason=q=>[q.w&&el('p',{},el('b',{},lang(q).why),put(el('span'),q.w,q)),q.e&&el('p',{},el('b',{},lang(q).mem),put(el('span'),q.e,q))].filter(Boolean);
 const choices=(q,order)=>el('div',{class:'opts'},order.map(t=>{const b=put(el('button',{}),t,q);b._t=t;return b}));
 const paint=(opts,q,t)=>[...opts.children].forEach(b=>{b.disabled=true;b.className=b._t===right(q)?'r':b._t===t?'w':'d'});
 
 // أسئلة سريعة تحت الشرح، بدون ما تطلع من الصفحة
 export function mini(ids,key){
- const box=el('div',{class:'mini quiz'});let k=0,ok=0;
- function ask(){const id=ids[k],q=Q.get(id),opts=choices(q,q.o?order(q):['صح','خطأ']),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
-  const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},'تلميح'),dunno=el('button',{class:'dunno',onclick:()=>done(null)},'ماني عارف'),pair=el('div',{class:'pair'},hint,dunno),
-   next=el('button',{class:'main',hidden:true,onclick:()=>{k++;k<ids.length?ask():end();box.scrollIntoView({block:'nearest'})}},k===ids.length-1?'شوف نتيجتك':'السؤال التالي');
-  function done(t){const yes=t===right(q);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(el('b',{},yes?'صح عليك':t===null?'ولا يهمك، هذا جوابه.':'غلط، شوف ليش.'),...reason(q));why.hidden=false;pair.hidden=true;next.hidden=false}
+ const T=speak(ids),box=el('div',{class:'mini quiz',...face(T)});let k=0,ok=0;
+ function ask(){const id=ids[k],q=Q.get(id),opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
+  const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),dunno=el('button',{class:'dunno',onclick:()=>done(null)},T.dunno),pair=el('div',{class:'pair'},hint,dunno),
+   next=el('button',{class:'main',hidden:true,onclick:()=>{k++;k<ids.length?ask():end();box.scrollIntoView({block:'nearest'})}},k===ids.length-1?T.res:T.next);
+  function done(t){const yes=t===right(q);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(el('b',{},yes?T.yes:t===null?T.none:T.no),...reason(q));why.hidden=false;pair.hidden=true;next.hidden=false}
   for(const b of opts.children)b.onclick=()=>done(b._t);
-  box.replaceChildren(...[el('p',{class:'muted small'},`سؤال ${k+1} من ${ids.length}`),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
- function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},`${ok} من ${ids.length}`),el('p',{},ok===ids.length?'كاملة، القاعدة صارت عندك.':'اللي غلطت فيها انحفظت في «أخطائي» داخل الاختبارات.'),el('button',{onclick:()=>{k=ok=0;ask()}},'أعدها'))}
+  box.replaceChildren(...[el('p',{class:'muted small'},T.qof(k+1,ids.length)),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
+ function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},T.of(ok,ids.length)),el('p',{},ok===ids.length?T.full:T.saved),el('button',{onclick:()=>{k=ok=0;ask()}},T.redo))}
  ask();return box}
 
 export async function run(root,items,s){
  for(const it of items)await load(it).catch(()=>{});
  const r=P.run;if(!r||r.s!==s||r.ids.some(i=>!Q.has(i))){P.run=null;save();return go(s,'quiz')}
- const box=el('div',{class:'in slim quiz'});root.append(box);const bad=i=>r.bad.includes(i);
+ const T=speak(r.ids),box=el('div',{class:'in slim quiz',...face(T)});root.append(box);const bad=i=>r.bad.includes(i);
  function ask(id){
   if(!id){if(!r.queue.length)return finish();id=r.queue[0]}
   const k=r.queue.indexOf(id);
   if(k>=0){const x=[...r.queue.slice(k+1),...r.queue.slice(0,k)];r.queue=[id,...x.filter(i=>!bad(i)),...x.filter(bad)]}
   save();const q=Q.get(id),pos=r.ids.indexOf(id),done=k<0,again=!done&&bad(id);
-  const opts=choices(q,q.o?order(q):['صح','خطأ']),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
+  const opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
   for(const b of opts.children)b.onclick=()=>answer(b._t);
-  const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},'تلميح'),pair=el('div',{class:'pair'},hint,el('button',{class:'dunno',onclick:()=>answer(null)},'ماني عارف'));
-  const next=el('button',{class:'main',disabled:r.queue.length<2,onclick:()=>step()},'السؤال التالي'),prev=el('button',{disabled:!pos,onclick:()=>ask(r.ids[pos-1])},'السابق');
+  const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),pair=el('div',{class:'pair'},hint,el('button',{class:'dunno',onclick:()=>answer(null)},T.dunno));
+  const next=el('button',{class:'main',disabled:r.queue.length<2,onclick:()=>step()},T.next),prev=el('button',{disabled:!pos,onclick:()=>ask(r.ids[pos-1])},T.prev);
   let fresh=!done;
   // «التالي» قبل ما يجاوب: السؤال ينتظر دوره ولا يضيع
   function step(){if(fresh&&r.queue[0]===id&&r.queue.length>1){r.queue.push(r.queue.shift());const a=r.queue.filter(i=>!bad(i)),z=r.queue.filter(bad);r.queue=[...a,...z]}ask()}
   function answer(t){fresh=false;const yes=t===right(q);
    if(yes){r.queue=r.queue.filter(i=>i!==id);if(!bad(id)){r.ok.push(id);known(q,true)}P.miss=P.miss.filter(i=>i!==id||bad(id))}
    else{if(!bad(id))r.bad.push(id);note(id,false);r.queue=[...r.queue.filter(i=>i!==id),id]}
-   save();show(t,yes?'صح عليك':t===null?'ولا يهمك، هذا جوابه. بيرجع لك آخر الاختبار.':'غلط، وبيرجع لك آخر الاختبار.',yes);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}
+   save();show(t,yes?T.yes:t===null?T.none2:T.no2,yes);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}
   const show=(t,head,yes)=>{paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(el('b',{},head),...reason(q));
-   why.hidden=false;pair.hidden=true;next.disabled=false;next.textContent=r.queue.length?'السؤال التالي':'شوف نتيجتك'};
-  const numbers=()=>strip(r.ids.length,pos,i=>{const x=r.ids[i];return r.queue.includes(x)?bad(x)?'b':'':'g'},i=>ask(r.ids[i]));let nums=numbers();
+   why.hidden=false;pair.hidden=true;next.disabled=false;next.textContent=r.queue.length?T.next:T.res};
+  const numbers=()=>strip(r.ids.length,pos,i=>{const x=r.ids[i];return r.queue.includes(x)?bad(x)?'b':'':'g'},i=>ask(r.ids[i]),T);let nums=numbers();
   const meter=el('div',{class:'bar'},el('i',{style:`width:${(r.ids.length-r.queue.length)/r.ids.length*100}%`}));
-  box.replaceChildren(...[head(s,r.name,`${pos+1} من ${r.ids.length}`,r.back),meter,again&&el('p',{class:'again'},'من اللي غلطت فيها، باقي '+r.queue.filter(bad).length),figure(q),lead(q),title(q),opts,pair,tip,why,el('div',{class:'nav'},prev,next),nums].filter(Boolean));
-  if(done)show(null,'جاوبت هذا السؤال.',true);scrollTo(0,0)}
+  box.replaceChildren(...[head(s,named(T,r.name),T.of(pos+1,r.ids.length),r.back,T===EN),meter,again&&el('p',{class:'again'},T.again(r.queue.filter(bad).length)),figure(q),lead(q),title(q),opts,pair,tip,why,el('div',{class:'nav'},prev,next),nums].filter(Boolean));
+  if(done)show(null,T.done,true);scrollTo(0,0)}
  function finish(){
   const n=r.ok.length,t=r.ids.length,bads=[...r.bad],back=r.back||'quiz';if(r.key)P.best[r.key]=Math.max(P.best[r.key]||0,n);P.run=null;save();
-  const f=n/t,line=f===1?'كاملة! هذا القسم في جيبك.':f>=.85?'ممتاز، باقي لمسة بسيطة.':f>=.6?'شغل طيب. راجع اللي تحت وأعدها.':'عادي، الغلط هنا أحسن من الغلط في الورقة. احفظها محلولة وارجع.';
-  box.replaceChildren(...[el('p',{class:'muted'},...say(r.name)),el('h1',{class:'score'},`${n} من ${t}`),el('p',{},line),
-   el('div',{class:'row'},bads.length?el('button',{class:'main',onclick:()=>start(s,'أعد اللي غلطت فيها',bads,{back})},'أعد الغلط، '+N(bads.length)):null,el('button',{class:bads.length?'':'main',onclick:()=>go(s,back)},BACK[back]||BACK.quiz)),
-   bads.length?el('ul',{class:'miss'},bads.map(i=>{const q=Q.get(i);return el('li',{},put(el('p',{}),q.q,q),el('p',{},el('mark',{},'الجواب: ',put(el('bdi'),right(q),q))),q.w?put(el('p',{class:'muted'}),q.w,q):null)})):null].filter(Boolean));scrollTo(0,0)}
+  const line=T.line(n/t);
+  box.replaceChildren(...[el('p',{class:'muted'},...say(named(T,r.name))),el('h1',{class:'score'},T.of(n,t)),el('p',{},line),
+   el('div',{class:'row'},bads.length?el('button',{class:'main',onclick:()=>start(s,T.badName,bads,{back})},T.redoBad(bads.length)):null,el('button',{class:bads.length?'':'main',onclick:()=>go(s,back)},T.back[back]||T.back.quiz)),
+   bads.length?el('ul',{class:'miss'},bads.map(i=>{const q=Q.get(i);return el('li',{},put(el('p',{}),q.q,q),el('p',{},el('mark',{},T.ans,put(el('bdi'),right(q),q))),q.w?put(el('p',{class:'muted'}),q.w,q):null)})):null].filter(Boolean));scrollTo(0,0)}
  ask()}
 
 export async function learn(root,items,s){
  for(const it of items)await load(it).catch(()=>{});
  const L=P.learn;if(!L||L.s!==s||!L.ids?.length||L.ids.some(i=>!Q.has(i)))return go(s,'quiz');
- const box=el('div',{class:'in slim quiz'});root.append(box);
+ const T=speak(L.ids),box=el('div',{class:'in slim quiz',...face(T)});root.append(box);
  (function draw(){
   const q=Q.get(L.ids[L.i]);save();let open=!L.hide;
-  const opts=choices(q,q.s?order(q):q.o?q.o.map((t,i)=>[t,(i*7+L.i*3+q.q.length)%q.o.length+i/9]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):['صح','خطأ']);
+  const opts=choices(q,q.s?order(q):q.o?q.o.map((t,i)=>[t,(i*7+L.i*3+q.q.length)%q.o.length+i/9]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]):T.tf);
   const why=el('div',{class:'why y'},...reason(q));
   const color=()=>{[...opts.children].forEach(b=>{b.disabled=open;b.className=open?b._t===right(q)?'r':'d':'';b.onclick=()=>{open=true;color()}});why.hidden=!open||!why.children.length};color();
   const move=n=>()=>{L.i=n;draw();scrollTo(0,0)},last=L.i===L.ids.length-1;
-  box.replaceChildren(...[head(s,'احفظ: '+L.name,`${L.i+1} من ${L.ids.length}`,L.back),
-   el('button',{onclick:()=>{L.hide=!L.hide;draw()}},L.hide?'أظهر الأجوبة':'غطِّ الأجوبة وسمّع لنفسك'),
-   L.hide&&!open?el('p',{class:'muted small'},'قل الجواب في نفسك، وبعدها اضغط أي خيار يطلع لك الصح.'):null,figure(q),lead(q),title(q),opts,why,
-   el('div',{class:'nav'},el('button',{disabled:!L.i,onclick:move(L.i-1)},'السابق'),
-    last?el('button',{class:'main',onclick:()=>start(s,L.name,L.ids,{key:L.key,back:L.back})},'حفظتها، اختبرني'):el('button',{class:'main',onclick:move(L.i+1)},'السؤال التالي')),
-   strip(L.ids.length,L.i,()=>'',i=>move(i)())].filter(Boolean))})()}
+  box.replaceChildren(...[head(s,T.learn(named(T,L.name)),T.of(L.i+1,L.ids.length),L.back,T===EN),
+   el('button',{onclick:()=>{L.hide=!L.hide;draw()}},L.hide?T.show:T.hide),
+   L.hide&&!open?el('p',{class:'muted small'},T.tell):null,figure(q),lead(q),title(q),opts,why,
+   el('div',{class:'nav'},el('button',{disabled:!L.i,onclick:move(L.i-1)},T.prev),
+    last?el('button',{class:'main',onclick:()=>start(s,L.name,L.ids,{key:L.key,back:L.back})},T.ready):el('button',{class:'main',onclick:move(L.i+1)},T.next)),
+   strip(L.ids.length,L.i,()=>'',i=>move(i)(),T)].filter(Boolean))})()}
