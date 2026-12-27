@@ -45,7 +45,7 @@ async function route(){
   else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
  }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}
  if(my!==turn){typeof out==='function'&&out();return}leave=typeof out==='function'?out:null}
-$('#foot').append(el('div',{class:'in'},el('p',{},'هذا الموقع صدقة. لا تنسونا من دعواتكم.'),el('button',{onclick:hello},'كلمة من أحمد'),el('p',{class:'small'},'الخط: ثمانية')));
+$('#foot').append(el('div',{class:'in'},el('p',{},'لا تنسونا من دعواتكم.'),el('button',{onclick:hello},'كلمة من أحمد'),el('p',{class:'small'},'الخط: ثمانية')));
 $('[data-skip]').onclick=e=>{e.preventDefault();view.focus()};
 addEventListener('hashchange',route);api.onme(()=>{content.forget();route()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',top);route();greet();
