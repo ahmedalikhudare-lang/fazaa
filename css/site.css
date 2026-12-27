@@ -265,3 +265,14 @@ h4{margin:0;font-size:17px}
 .mc .bad{background:var(--no);border-color:var(--nol);animation:nope .35s}
 @keyframes nope{25%{translate:-6px}50%{translate:6px}75%{translate:-3px}}
 @media(prefers-reduced-motion:reduce){.mc .bad{animation:none}}
+
+/* كلمة أحمد أول الدخول */
+.hello{width:min(92vw,500px);max-height:92dvh;overflow:auto;background:var(--sheet);color:var(--ink);border-radius:16px}
+.hello h2{background:light-dark(#ffe14d,#a58a12);color:light-dark(#16213e,#fff);padding:20px 24px 18px;font-size:34px}
+.hello .say{display:grid;gap:12px;padding:20px 24px 6px;font-size:18px;line-height:1.75}
+.hello .sign{padding:8px 24px 18px;color:var(--soft)}
+.hello .sign b{display:block;font:700 32px/1.3 FzD,Fz,serif;color:light-dark(#1b3fc4,#f8e68a)}
+.hello .main{display:flex;width:calc(100% - 48px);margin:0 24px 24px;min-height:56px;font-size:19px}
+@media(max-height:660px){.hello h2{font-size:26px;padding:12px 20px}.hello .say{font-size:16px;line-height:1.6;gap:8px;padding:14px 20px 4px}.hello .sign{padding:4px 20px 12px}.hello .sign b{font-size:26px}.hello .main{position:sticky;bottom:14px;width:calc(100% - 40px);margin:0 20px 14px;min-height:50px}}
+.hello::backdrop{background:#0c1330b8}
+#foot button{background:none;padding:0;min-height:44px;font-weight:400;text-decoration:underline;text-underline-offset:4px;color:inherit}
