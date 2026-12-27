@@ -2,6 +2,7 @@
 // وقسم المفردات والمفاهيم: وصّل، خيارات، صح أو خطأ، وقائمة للحفظ
 import{el,store,mix,count,mmss}from'./util.js';
 import*as quiz from'./quiz.js';
+import{gain}from'./xp.js';
 const{P,save,load,start,study,head,go,N}=quiz;
 const S=Object.assign({ch:1,pages:[],sec:45},store.get('fz-exam',{})),keep=()=>store.set('fz-exam',S);
 const SEC={review:'مراجعة الفصل',std:'اختبار مقنن',voc:'مراجعة المفردات',idea:'المفاهيم الرئيسية'},EXAM=['review','std'];
@@ -81,18 +82,18 @@ export function pairs(root,s){
  const box=el('div',{class:'in slim quiz'});root.append(box);let alive=true,tm;
  function play(words){
   const deck=mix(words),R=[];for(let i=0;i<deck.length;i+=4)R.push(deck.slice(i,i+4));if(R.length>1&&R.at(-1).length<2)R.at(-2).push(...R.pop());
-  const wrong=new Map(),t0=Date.now();let k=0,done=0;
+  const wrong=new Map(),t0=Date.now();let k=0,done=0,xp=0;
   function round(){
    if(!alive)return;const ws=R[k];let sel=null,left=ws.length;
    const side=(list,f)=>el('div',{class:'mc'},list.map(w=>{const b=el('button',{'aria-pressed':'false'},w[f]);b._w=w;b._f=f;b.onclick=()=>tap(b);return b}));
    const a=side(ws,'w'),b=side(mix(ws),'d'),live=el('p',{class:'muted small','aria-live':'polite'},'اضغط المفردة، وبعدها معناها.'),meter=el('i',{style:`width:${done/words.length*100}%`});
    function tap(n){if(!sel||sel._f===n._f){sel?.setAttribute('aria-pressed','false');sel=sel===n?null:n;sel?.setAttribute('aria-pressed','true');return}
     const x=sel,w=(n._f==='w'?n:x)._w;sel=null;x.setAttribute('aria-pressed','false');
-    if(x._w===n._w){[x,n].forEach(z=>{z.className='ok';z.disabled=true});left--;done++;P.know[w.key]=wrong.has(w.key)?0:(P.know[w.key]||0)+1;save();live.textContent='صح: '+w.w;meter.style.width=done/words.length*100+'%';if(!left)tm=setTimeout(()=>{k++;k<R.length?round():end()},650)}
+    if(x._w===n._w){[x,n].forEach(z=>{z.className='ok';z.disabled=true});left--;done++;if(!wrong.has(w.key))xp+=gain(w.key);P.know[w.key]=wrong.has(w.key)?0:(P.know[w.key]||0)+1;save();live.textContent='صح: '+w.w;meter.style.width=done/words.length*100+'%';if(!left)tm=setTimeout(()=>{k++;k<R.length?round():end()},650)}
     else{[x,n].forEach(z=>z.classList.add('bad'));wrong.set(w.key,w);live.textContent='لا، جرب معنى ثاني.';setTimeout(()=>[x,n].forEach(z=>z.classList.remove('bad')),520)}}
    box.replaceChildren(head(s,'وصّل: '+M.name,`${k+1} من ${R.length}`,'drill'),el('div',{class:'bar'},meter),el('div',{class:'match defs'},a,b),live);scrollTo(0,0)}
   function end(){if(!alive)return;const bad=[...wrong.values()],time=mmss(Date.now()-t0);
-   box.replaceChildren(...[el('p',{class:'muted'},'وصّل: '+M.name),el('h1',{class:'score'},`${words.length-bad.length} من ${words.length}`),el('p',{},bad.length?`صح من أول مرة، وخلصتها في ${time}. أعد اللي غلطت فيها وبتثبت.`:`كلها صح من أول مرة، في ${time}.`),
+   box.replaceChildren(...[el('p',{class:'muted'},'وصّل: '+M.name),el('h1',{class:'score'},`${words.length-bad.length} من ${words.length}`),el('p',{},bad.length?`صح من أول مرة، وخلصتها في ${time}. أعد اللي غلطت فيها وبتثبت.`:`كلها صح من أول مرة، في ${time}.`),quiz.won(xp),
     el('div',{class:'row'},bad.length?el('button',{class:'main',onclick:()=>play(bad)},'أعد الغلط، '+W(bad.length)):null,el('button',{class:bad.length?'':'main',onclick:()=>play(words)},'العبها مرة ثانية'),el('button',{onclick:()=>go(s,'drill')},'رجوع للمفردات')),
     bad.length?el('ul',{class:'wl defs'},bad.map(w=>el('li',{},el('b',{class:'w'},w.w),el('span',{class:'m'},w.d)))):null].filter(Boolean));scrollTo(0,0)}
   round()}

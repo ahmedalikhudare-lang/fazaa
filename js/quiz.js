@@ -1,14 +1,16 @@
 // الاختبارات: تلميح، ماني عارف، ليش، حفظ محلول، أرقام للتنقل، والغلط يرجع آخر الاختبار
 import{el,store,mix,count,say,ltr}from'./util.js';
+import{api}from'./api.js';
+import{gain}from'./xp.js';
 // كلام شاشة الاختبار. مادة الإنجليزي كلها بالإنجليزي، والباقي بالعربي
 const AR={tf:['صح','خطأ'],exit:'خروج',of:(a,b)=>`${a} من ${b}`,qof:(a,b)=>`سؤال ${a} من ${b}`,nums:'أرقام الأسئلة',mark:'محدد في الكتاب',why:'ليش؟ ',mem:'احفظ: ',tfq:'صح أو خطأ: ',
  hint:'تلميح',dunno:'ماني عارف',next:'السؤال التالي',prev:'السابق',res:'شوف نتيجتك',yes:'صح عليك',none:'ولا يهمك، هذا جوابه.',no:'غلط، شوف ليش.',none2:'ولا يهمك، هذا جوابه. بيرجع لك آخر الاختبار.',no2:'غلط، وبيرجع لك آخر الاختبار.',done:'جاوبت هذا السؤال.',
- again:n=>'من اللي غلطت فيها، باقي '+n,full:'كاملة، القاعدة صارت عندك.',saved:'اللي غلطت فيها انحفظت في «أخطائي» داخل الاختبارات.',redo:'أعدها',redoBad:n=>'أعد الغلط، '+N(n),badName:'أعد اللي غلطت فيها',ans:'الجواب: ',
+ again:n=>'من اللي غلطت فيها، باقي '+n,full:'كاملة، القاعدة صارت عندك.',saved:'اللي غلطت فيها انحفظت في «أخطائي» داخل الاختبارات.',redo:'أعدها',redoBad:n=>'أعد الغلط، '+N(n),badName:'أعد اللي غلطت فيها',ans:'الجواب: ',won:'كسبت ',rank:'شوف المتصدرين',join:'سجّل عشان تنحسب لك',
  line:f=>f===1?'كاملة! هذا القسم في جيبك.':f>=.85?'ممتاز، باقي لمسة بسيطة.':f>=.6?'شغل طيب. راجع اللي تحت وأعدها.':'عادي، الغلط هنا أحسن من الغلط في الورقة. احفظها محلولة وارجع.',
  back:{quiz:'رجوع للاختبارات',drill:'رجوع للتدريبات',video:'رجوع للشرح'},learn:n=>'احفظ: '+n,show:'أظهر الأجوبة',hide:'غطِّ الأجوبة وسمّع لنفسك',tell:'قل الجواب في نفسك، وبعدها اضغط أي خيار يطلع لك الصح.',ready:'حفظتها، اختبرني'};
 const EN={tf:['True','False'],exit:'Exit',of:(a,b)=>`${a} of ${b}`,qof:(a,b)=>`Question ${a} of ${b}`,nums:'Question numbers',mark:'From your book',why:'Why? ',mem:'Remember: ',tfq:'True or false: ',
  hint:'Hint',dunno:'I don’t know',next:'Next question',prev:'Back',res:'See your score',yes:'Correct!',none:'No problem. This is the answer.',no:'Not correct. Here is why.',none2:'No problem. This is the answer. You will see it again at the end.',no2:'Not correct. You will see it again at the end.',done:'You answered this question.',
- again:n=>`From your mistakes, ${n} left`,full:'All correct. You know this rule.',saved:'Your mistakes are saved in the tests section.',redo:'Try again',redoBad:n=>`Try my mistakes again (${n})`,badName:'My mistakes',ans:'Answer: ',
+ again:n=>`From your mistakes, ${n} left`,full:'All correct. You know this rule.',saved:'Your mistakes are saved in the tests section.',redo:'Try again',redoBad:n=>`Try my mistakes again (${n})`,badName:'My mistakes',ans:'Answer: ',won:'You earned ',rank:'See the leaderboard',join:'Sign up to keep your points',
  line:f=>f===1?'All correct! You are ready.':f>=.85?'Excellent. You are almost there.':f>=.6?'Good work. Read your mistakes and try again.':'It’s OK. Study the answers first, and then try again.',
  back:{quiz:'Back to tests',drill:'Back to practice',video:'Back to the lesson'},learn:n=>'Study: '+n,show:'Show the answers',hide:'Hide the answers',tell:'Say the answer to yourself, and then press any choice to see it.',ready:'I’m ready. Test me'};
 const speak=ids=>ids.length&&ids.every(i=>Q.get(i)?.en)?EN:AR,face=T=>T===EN?{dir:'ltr',lang:'en'}:{},named=(T,n)=>T===EN&&!ltr(n)?'English test':n;
@@ -19,10 +21,16 @@ const files=new Map();export const Q=new Map();
 export async function load(item){
  if(files.has(item.id))return files.get(item.id);
  const src=item.src||item.data?.src,d=src?await fetch(src).then(r=>{if(!r.ok)throw 0;return r.json()}):item.data.quiz;
- d.parts.forEach((p,i)=>p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)}));
+ d.parts.forEach((p,i)=>{p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)});boards(item,p)});
  files.set(item.id,d);return d}
+// أسئلة وصّل من كلمات القسم المحددة: من 3 إلى 5 كلمات في السؤال، ورقم ثابت لكل سؤال
+function boards(item,p){const ws=(p.words||[]).map((w,i)=>({w:w.w,en:w.en,m:w.m,key:`${item.id}|${p.id}|${i}`})).filter(w=>w.m);p.w=[];if(ws.length<3)return;
+ const n=Math.ceil(ws.length/5);for(let k=0;k<n;k++){const q={id:`${item.id}|${p.id}|W${k}`,k:'W',en:1,i:'Press a word, and then press its meaning.',q:'Match the words with their meanings',ws:ws.filter((_,i)=>i%n===k)};Q.set(q.id,q);p.w.push(q.id)}}
 const put=(n,t,q)=>{q.html?n.innerHTML=t:q.mk?n.replaceChildren(...say(t)):n.textContent=t;if(q.mk&&ltr(t))n.dir='ltr';return n};
-const lang=q=>q.en?EN:AR,right=q=>q.k==='T'?lang(q).tf[0]:q.k==='F'?lang(q).tf[1]:q.o[0];
+const lang=q=>q.en?EN:AR,right=q=>q.k==='W'?q.ws.map(w=>`${w.w}: ${w.en}`).join('. '):q.k==='T'?lang(q).tf[0]:q.k==='F'?lang(q).tf[1]:q.o[0];
+// علامة النقاط جنب «صح عليك»، وسطر النقاط في النتيجة
+const plus=n=>n?el('span',{class:'xp'},`+${n} XP`):null;
+export const won=(n,T=AR)=>n?el('p',{class:'won'},el('span',{},T.won,el('b',{dir:'ltr'},n+' XP')),el('a',{href:api.me()?'#board':'#account-new'},api.me()?T.rank:T.join)):null;
 export const N=n=>count(n,'سؤال','سؤالين','أسئلة','سؤال');
 export const go=(s,v)=>{const h='#'+s+'-'+v;if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=h};
 // يبدأ اختبار أو حفظ من أي مكان في الموقع، و back القسم اللي يرجع له
@@ -36,19 +44,19 @@ export function part({s,name,title,sub,ids,key,back}){const b=P.best[key];return
  el('p',{class:'muted small'},b==null?N(ids.length):`أفضل نتيجة ${b} من ${ids.length}`),el('div',{class:'bar'},el('i',{style:`width:${(b||0)/ids.length*100}%`})),
  el('div',{class:'row'},el('button',{onclick:()=>study(s,name,ids,{key,back})},'احفظ'),el('button',{class:'main',onclick:()=>start(s,name,ids,{key,back})},'اختبرني')))}
 
-export async function list(root,items,s,tools,pool=items){
+export async function list(root,items,s,tools,pool=items,back='quiz'){
  let all=[];const cards=[];
  for(const it of pool)if(!items.includes(it))await load(it).catch(()=>{});
  for(const it of items){
   let d;try{d=await load(it)}catch(e){cards.push(el('section',{class:'item'},el('h2',{},it.title),el('p',{class:'err'},'ما قدرنا نفتح هذا الاختبار. حدّث الصفحة وجرب مرة ثانية.'),tools(it)));continue}
   const ids=d.parts.map(p=>p.q.map(q=>q.id)),one=d.parts.length===1;if(it.visible)all.push(...ids.flat());
   cards.push(el('section',{class:'item'+(it.visible?'':' draft')},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.note||'',ids.length>1?[it.data.note?'، ':'',N(ids.flat().length)]:'')),
-   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back:'quiz'}))),tools(it)))}
+   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back}))),tools(it)))}
  const miss=P.miss.filter(i=>Q.has(i)&&pool.some(x=>i.startsWith(x.id+'|')));
  if(!all.length)all=[...Q.keys()].filter(i=>items.some(x=>i.startsWith(x.id+'|')));
- const go40=(name,en,x)=>()=>start(s,speak(x)===EN?en:name,mix(x).slice(0,40));
+ const go40=(name,en,x)=>()=>start(s,speak(x)===EN?en:name,mix(x).slice(0,40),{back});
  root.append(el('div',{class:'row'},P.run?.s===s&&P.run.queue.length?el('button',{class:'main',onclick:()=>go(s,'run')},'كمّل اختبارك'):null,
-  el('button',{onclick:go40('اختبار شامل','Mixed test',all)},'اختبار شامل، '+N(Math.min(40,all.length))),
+  el('button',{onclick:go40(back==='drill'?'تدريب شامل':'اختبار شامل','Mixed test',all)},(back==='drill'?'تدريب شامل، ':'اختبار شامل، ')+N(Math.min(40,all.length))),
   el('button',{disabled:!miss.length,onclick:go40('مراجعة أخطائي','My mistakes',miss)},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),...cards)}
 
 const strip=(n,at,cls,pick,T=AR)=>el('div',{class:'nums',role:'group','aria-label':T.nums},Array.from({length:n},(_,i)=>el('button',{class:cls(i),'aria-current':i===at?'true':null,onclick:()=>pick(i)},i+1)));
@@ -60,7 +68,16 @@ const lead=q=>q.i||q.b?el('p',{class:'lead'},q.i?el('span',{},...say(q.i)):null,
 const title=(q,tag='h1')=>put(el(tag,{class:'q',style:'font-family:inherit',tabIndex:-1}),(q.o||q.i?'':lang(q).tfq)+q.q,q);
 const reason=q=>[q.w&&el('p',{},el('b',{},lang(q).why),put(el('span'),q.w,q)),q.e&&el('p',{},el('b',{},lang(q).mem),put(el('span'),q.e,q))].filter(Boolean);
 const choices=(q,order)=>el('div',{class:'opts'},order.map(t=>{const b=put(el('button',{}),t,q);b._t=t;return b}));
-const paint=(opts,q,t)=>[...opts.children].forEach(b=>{b.disabled=true;b.className=b._t===right(q)?'r':b._t===t?'w':'d'});
+// لوحة وصّل. تخلص لما تتوصل كل الكلمات، وصح إذا ما غلط ولا مرة
+function board(q,end){
+ const col=(list,f)=>el('div',{class:'mc'},list.map(w=>{const b=el('button',{dir:'ltr','aria-pressed':'false'},w[f]);b._w=w;b._f=f;b.onclick=()=>tap(b);return b})),box=el('div',{class:'match'},col(q.ws,'w'),col(end?mix(q.ws):q.ws,'en'));let sel=null,left=q.ws.length,bad=0;
+ if(!end)box.querySelectorAll('button').forEach(b=>{b.className='ok';b.disabled=true});
+ function tap(n){if(n.classList.contains('bad'))return;if(!sel||sel._f===n._f){sel?.setAttribute('aria-pressed','false');sel=sel===n?null:n;sel?.setAttribute('aria-pressed','true');return}
+  const x=sel,[w,m]=n._f==='w'?[n._w,x._w]:[x._w,n._w];sel=null;x.setAttribute('aria-pressed','false');
+  if(w.en===m.en){[x,n].forEach(z=>{z.className='ok';z.disabled=true});P.know[w.key]=(P.know[w.key]||0)+1;if(!--left)end(!bad)}
+  else{bad++;P.know[w.key]=0;[x,n].forEach(z=>z.classList.add('bad'));setTimeout(()=>[x,n].forEach(z=>z.classList.remove('bad')),520)}}
+ return box}
+const paint=(opts,q,t)=>q.k==='W'?t===null&&opts.replaceChildren(...board(q).children):[...opts.children].forEach(b=>{b.disabled=true;b.className=b._t===right(q)?'r':b._t===t?'w':'d'});
 
 // أسئلة سريعة تحت الشرح، بدون ما تطلع من الصفحة
 export function mini(ids,key){
@@ -68,7 +85,7 @@ export function mini(ids,key){
  function ask(){const id=ids[k],q=Q.get(id),opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
   const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),dunno=el('button',{class:'dunno',onclick:()=>done(null)},T.dunno),pair=el('div',{class:'pair'},hint,dunno),
    next=el('button',{class:'main',hidden:true,onclick:()=>{k++;k<ids.length?ask():end();box.scrollIntoView({block:'nearest'})}},k===ids.length-1?T.res:T.next);
-  function done(t){const yes=t===right(q);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(el('b',{},yes?T.yes:t===null?T.none:T.no),...reason(q));why.hidden=false;pair.hidden=true;next.hidden=false}
+  function done(t){const yes=t===right(q),xp=yes?gain(id):0;if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
   for(const b of opts.children)b.onclick=()=>done(b._t);
   box.replaceChildren(...[el('p',{class:'muted small'},T.qof(k+1,ids.length)),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
  function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},T.of(ok,ids.length)),el('p',{},ok===ids.length?T.full:T.saved),el('button',{onclick:()=>{k=ok=0;ask()}},T.redo))}
@@ -83,18 +100,18 @@ export async function run(root,items,s){
   const k=r.queue.indexOf(id);
   if(k>=0){const x=[...r.queue.slice(k+1),...r.queue.slice(0,k)];r.queue=[id,...x.filter(i=>!bad(i)),...x.filter(bad)]}
   save();const q=Q.get(id),pos=r.ids.indexOf(id),done=k<0,again=!done&&bad(id);
-  const opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
-  for(const b of opts.children)b.onclick=()=>answer(b._t);
-  const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),pair=el('div',{class:'pair'},hint,el('button',{class:'dunno',onclick:()=>answer(null)},T.dunno));
+  const W=q.k==='W',opts=W?board(q,done?null:ok=>answer(ok?right(q):'')):choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
+  if(!W)for(const b of opts.children)b.onclick=()=>answer(b._t);
+  const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),pair=el('div',{class:'pair'},W?null:hint,el('button',{class:'dunno',onclick:()=>answer(null)},T.dunno));
   const next=el('button',{class:'main',disabled:r.queue.length<2,onclick:()=>step()},T.next),prev=el('button',{disabled:!pos,onclick:()=>ask(r.ids[pos-1])},T.prev);
   let fresh=!done;
   // «التالي» قبل ما يجاوب: السؤال ينتظر دوره ولا يضيع
   function step(){if(fresh&&r.queue[0]===id&&r.queue.length>1){r.queue.push(r.queue.shift());const a=r.queue.filter(i=>!bad(i)),z=r.queue.filter(bad);r.queue=[...a,...z]}ask()}
-  function answer(t){fresh=false;const yes=t===right(q);
+  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id):0;r.xp=(r.xp||0)+xp;
    if(yes){r.queue=r.queue.filter(i=>i!==id);if(!bad(id)){r.ok.push(id);known(q,true)}P.miss=P.miss.filter(i=>i!==id||bad(id))}
    else{if(!bad(id))r.bad.push(id);note(id,false);r.queue=[...r.queue.filter(i=>i!==id),id]}
-   save();show(t,yes?T.yes:t===null?T.none2:T.no2,yes);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}
-  const show=(t,head,yes)=>{paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(el('b',{},head),...reason(q));
+   save();show(t,yes?T.yes:t===null?T.none2:T.no2,yes,xp);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}
+  const show=(t,head,yes,xp)=>{paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},head),plus(xp),...reason(q)].filter(Boolean));
    why.hidden=false;pair.hidden=true;next.disabled=false;next.textContent=r.queue.length?T.next:T.res};
   const numbers=()=>strip(r.ids.length,pos,i=>{const x=r.ids[i];return r.queue.includes(x)?bad(x)?'b':'':'g'},i=>ask(r.ids[i]),T);let nums=numbers();
   const meter=el('div',{class:'bar'},el('i',{style:`width:${(r.ids.length-r.queue.length)/r.ids.length*100}%`}));
@@ -103,7 +120,7 @@ export async function run(root,items,s){
  function finish(){
   const n=r.ok.length,t=r.ids.length,bads=[...r.bad],back=r.back||'quiz';if(r.key)P.best[r.key]=Math.max(P.best[r.key]||0,n);P.run=null;save();
   const line=T.line(n/t);
-  box.replaceChildren(...[el('p',{class:'muted'},...say(named(T,r.name))),el('h1',{class:'score'},T.of(n,t)),el('p',{},line),
+  box.replaceChildren(...[el('p',{class:'muted'},...say(named(T,r.name))),el('h1',{class:'score'},T.of(n,t)),el('p',{},line),won(r.xp,T),
    el('div',{class:'row'},bads.length?el('button',{class:'main',onclick:()=>start(s,T.badName,bads,{back})},T.redoBad(bads.length)):null,el('button',{class:bads.length?'':'main',onclick:()=>go(s,back)},T.back[back]||T.back.quiz)),
    bads.length?el('ul',{class:'miss'},bads.map(i=>{const q=Q.get(i);return el('li',{},put(el('p',{}),q.q,q),el('p',{},el('mark',{},T.ans,put(el('bdi'),right(q),q))),q.w?put(el('p',{class:'muted'}),q.w,q):null)})):null].filter(Boolean));scrollTo(0,0)}
  ask()}

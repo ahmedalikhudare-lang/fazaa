@@ -4,10 +4,11 @@ import{api,isAdmin}from'./api.js';
 import{KINDS,subject}from'./subjects.js';
 import*as quiz from'./quiz.js';
 import{course}from'./course.js';
-import{spec,lessons,drills,match,player,zoom}from'./study.js';
+import{spec,lessons,drills,player,zoom}from'./study.js';
 import*as exam from'./exam.js';
 import{notes,chapters}from'./notes.js';
 import{sheet}from'./sheet.js';
+import{solved}from'./solved.js';
 export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})(?![\w-])/)||[])[1]||null;
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=await api.items();
 export const forget=()=>cache=null;
@@ -23,19 +24,21 @@ const doc=t=>it=>{const z=(it.data.images||[]).map((s,i)=>({src:s,alt:`${it.titl
 const video=t=>it=>{const id=ytid(it.data.url);return id?player(id,it.title,it.data.by,t(it)):el('p',{class:'err'},'رابط المقطع ما هو مضبوط: '+it.title)};
 
 export async function page(root,id,part){
- const s=subject(id),tabs=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS,kind=tabs.find(k=>k.id===(part||s.first||'spec'));let all;
+ const s=subject(id),kinds=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS;let all;
  try{all=(await items()).filter(i=>i.subject===id)}catch(e){root.append(el('div',{class:'in page'},el('p',{class:'err'},'ما وصلنا للسيرفر. تأكد من النت وحدّث الصفحة.')));return}
- const quizzes=all.filter(i=>i.kind==='quiz'),pool=[...quizzes,...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
- if(part==='match')return match(root,id);if(part==='pairs')return exam.pairs(root,id);
+ const quizzes=all.filter(i=>i.kind==='quiz'||i.data.plain),pool=[...quizzes,...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
+ if(part==='pairs')return exam.pairs(root,id);
  if(part==='run')return exam.run(root,pool,id);if(part==='learn')return quiz.learn(root,pool,id);
- const k=kind||tabs[0],box=el('div',{class:'in stack'});
- root.append(el('section',{class:'head'},el('div',{class:'in'},el('h1',{},s.long),el('div',{class:'pic',html:s.art()}))),
-  el('nav',{class:'in tabs','aria-label':'أقسام المادة'},tabs.map(x=>el('a',{href:`#${id}-${x.id}`,'aria-current':x===k?'page':null},x.name))),el('div',{class:'ruled page'},box));
+ const tabs=kinds.filter(k=>all.some(i=>i.kind===k.id)),k=tabs.find(k=>k.id===(part||s.first))||tabs[0],box=el('div',{class:'in stack'});
+ root.append(...[el('section',{class:'head'},el('div',{class:'in'},el('h1',{},s.long),el('div',{class:'pic',html:s.art()}))),
+  tabs.length>1&&el('nav',{class:'in tabs','aria-label':'أقسام المادة'},tabs.map(x=>el('a',{href:`#${id}-${x.id}`,'aria-current':x===k?'page':null},x.name))),el('div',{class:'ruled page'},box)].filter(Boolean));
+ if(!k)return box.append(el('div',{class:'empty'},el('p',{},'هذي المادة ما نزلت للحين. أول ما تجهز بتلقاها هنا.'),el('a',{class:'btn main',href:isAdmin()?'#admin':'#'},isAdmin()?'أضف أول شي':'شوف باقي المواد')));
  async function draw(){
   const mine=(await items()).filter(i=>i.subject===id&&i.kind===k.id),t=tools(draw);box.replaceChildren();
   if(!mine.length){box.append(el('div',{class:'empty'},el('p',{},k.empty),isAdmin()?el('a',{class:'btn main',href:'#admin'},'أضف '+k.one):k.id!=='spec'?el('a',{class:'btn',href:`#${id}-spec`},'شوف التحديدات'):el('a',{class:'btn',href:'#pomodoro'},'ذاكر بالبومودورو')));return}
   if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)];box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
+  if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
   if(k.id==='drill')return box.append(...mine.map(i=>i.data.book?exam.words(i,t,id):drills(i,t,id)));
   if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
-  box.append(el('div',{class:'stack'},mine.map(i=>i.data.src?(k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
+  box.append(el('div',{class:'stack'},mine.map(i=>i.data.src?(i.data.solved?solved:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
  await draw()}

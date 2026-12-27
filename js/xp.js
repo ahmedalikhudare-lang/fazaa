@@ -1,0 +1,41 @@
+// نقاط XP: كل سؤال صح بـ 10 مرة في اليوم، وجلسة التركيز بـ 30. الحساب الأخير عند السيرفر
+import{el,store,count}from'./util.js';
+import{api}from'./api.js';
+export const ONE=10,FOCUS=30;
+const K='fz-xp',day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),blank=()=>({who:null,day:day(),seen:[],q:[],f:false,today:0,total:0});
+let S=Object.assign(blank(),store.get(K,{})),busy=false,tm;
+const subs=new Set(),keep=()=>{store.set(K,S);subs.forEach(f=>f(S))},fresh=()=>{if(S.day!==day()){S.day=day();S.seen=[];S.today=0}};
+export const watch=f=>{subs.add(f);f(S);return()=>subs.delete(f)};
+export const pts=n=>n.toLocaleString('en-US')+' XP';
+const later=(ms=2500)=>{clearTimeout(tm);tm=setTimeout(send,ms)};
+// يرجع كم نقطة كسب. نفس السؤال ما ينحسب مرتين في اليوم
+export function gain(id){fresh();if(S.seen.includes(id))return 0;S.seen.push(id);S.q.push(id);S.today+=ONE;S.total+=ONE;keep();later();return ONE}
+export function focus(min){if(min<20)return;fresh();S.f=true;S.today+=FOCUS;S.total+=FOCUS;keep();later(200)}
+export async function send(sync){
+ if(!api.me()||busy||!sync&&!S.q.length&&!S.f)return;busy=true;const a=S.q.slice(0,100),f=S.f;
+ try{const r=await api.earn(a,f);if(r.ok){S.q=S.q.slice(a.length);if(f)S.f=false;const wait=S.q.length*ONE;S.today=r.today+wait;S.total=r.total+wait;keep();if(S.q.length)later()}}
+ catch(e){later(3e4)}finally{busy=false}}
+// اللي حل قبل ما يسجل، نقاطه تدخل حسابه. ولو دخل حساب ثاني يبدأ من نقاط ذاك الحساب
+function who(){const me=api.me();if(!me){if(S.who){S=blank();keep()}return}
+ if(S.who&&S.who!==me.id)S=blank();S.who=me.id;fresh();keep();return send(true)}
+api.onme(who);who();
+document.addEventListener('visibilitychange',()=>{if(document.hidden)send()});
+
+const row=(x,max)=>el('li',{class:x.me?'me':null},el('b',{class:'n'},x.n),el('span',{class:'nm'},x.name,x.me?el('small',{},' (أنت)'):null),el('b',{class:'pt',dir:'ltr'},pts(x.pts)),el('i',{style:`width:${Math.max(2,x.pts/max*100)}%`}));
+// أول ثلاثة واقفين على كتب: كل ما زاد ترتيبه زادت الكتب تحته
+const COVER=['#1b55e2','#0c7a48','#6a32c9','#c8440c'];
+const pod=(x,i)=>el('li',{class:'p'+(i+1)+(x.me?' me':'')},el('b',{class:'nm'},x.name),el('span',{class:'pt',dir:'ltr'},pts(x.pts)),el('div',{class:'st','aria-hidden':'true'},Array.from({length:4-i},(_,k)=>el('i',{style:`background:${COVER[(k+i)%4]};margin-inline:${[0,7,3,9][k]}px ${[6,0,8,2][k]}px`}))),el('b',{class:'pl'},['الأول','الثاني','الثالث'][i]));
+const how=()=>el('section',{class:'how'},el('h2',{},'كيف تجمع النقاط؟'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح، في أي مادة. ونفس السؤال ينحسب مرة وحدة في اليوم.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),el('li',{},el('b',{dir:'ltr'},'3,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
+export async function page(root){
+ const me=api.me(),box=el('div',{class:'in slim page stack bd'},el('h1',{},'المتصدرين'));root.append(box);
+ if(!me){box.append(el('p',{},S.total?`جمعت ${pts(S.total).replace(' XP','')} نقطة على هذا الجهاز. سجّل وتدخل حسابك، وتنافس دفعتك.`:'سجّل وابدأ حل، وكل سؤال صح يرفعك في الترتيب.'),el('div',{class:'row'},el('a',{class:'btn main',href:'#account-new'},'أنشئ حسابك'),el('a',{class:'btn',href:'#account'},'عندي حساب')),how());return}
+ let today=false,my=0;const seg=el('div',{class:'two',role:'group','aria-label':'الفترة'},[[false,'من البداية'],[true,'اليوم']].map(([v,t])=>el('button',{onclick:()=>{today=v;draw()}},t))),out=el('div',{class:'stack','aria-live':'polite'},el('p',{class:'muted'},'لحظة'));
+ box.append(seg,out,how());
+ async function draw(){
+  const k=++my;[...seg.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===today)));let r;
+  try{await send();r=await api.board(today);if(!r.ok)throw 0}catch(e){if(k===my)out.replaceChildren(el('p',{class:'err'},'ما وصلنا للسيرفر. تأكد من النت وجرب مرة ثانية.'),el('button',{onclick:draw},'جرب مرة ثانية'));return}
+  if(k!==my)return;const max=r.top[0]?.pts||1;
+  if(!r.top.length)return out.replaceChildren(el('div',{class:'empty'},el('p',{},today?'ما أحد حل شي اليوم. حل سؤال واحد وتصير الأول.':'ما فيه أحد للحين. حل سؤال واحد وتصير الأول.'),el('a',{class:'btn main',href:'#home'},'اختر مادتك')));
+  out.replaceChildren(...[r.me?el('p',{class:'mine'},'ترتيبك ',el('b',{},r.me.n),' من ',r.count,r.me.n>1&&r.top[r.me.n-2]?`، وباقي لك ${r.top[r.me.n-2].pts-r.me.pts+10} نقطة وتتعدى ${r.top[r.me.n-2].name}`:r.me.n===1?'. أنت الأول، حافظ عليها':''):el('p',{class:'mine'},'ما عندك نقاط هنا للحين. حل سؤال واحد وتدخل الترتيب.'),
+   el('ol',{class:'pod'},r.top.slice(0,3).map(pod)),r.top.length>3?el('ol',{class:'bl',start:4},r.top.slice(3).map(x=>row(x,max))):null,r.me?.n>50?el('ol',{class:'bl'},row({...r.me,name:me.name,me:true},max)):null].filter(Boolean))}
+ await draw()}

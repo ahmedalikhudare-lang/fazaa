@@ -27,6 +27,8 @@ export default async function(){
   report:async id=>must(await db.rpc('chat_report',{id})),
   remove:async id=>must(await db.rpc('chat_remove',{id})),
   mute:async(member,hours)=>must(await db.rpc('chat_mute',{member,hours})),
+  earn:async(answers,focus)=>must(await db.rpc('earn',{answers,focus})),
+  board:async today=>must(await db.rpc('board',{today})),
   adminChat:async()=>must(await db.rpc('admin_chat')),
   items:async()=>must(await db.from('items').select('*').order('ord').order('created_at')),
   addItem:async x=>must(await db.from('items').insert(x).select().single()),

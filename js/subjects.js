@@ -45,7 +45,7 @@ export const SUBJECTS=[
  {id:'bio',name:'أحياء',long:'الأحياء',art:bio,first:'quiz',tabs:{quiz:{},drill:{name:'المفردات والمفاهيم',one:'مفردات'}}},
  {id:'chem',name:'كيمياء',long:'الكيمياء',art:chem},
  {id:'phys',name:'فيزياء',long:'الفيزياء',art:physics},
- {id:'math',name:'رياضيات',long:'الرياضيات',art:math,first:'video'},
+ {id:'math',name:'رياضيات',long:'الرياضيات',art:math},
  {id:'kif',name:'كفايات',long:'الكفايات اللغوية',art:arabic},
  {id:'eng',name:'إنجليزي',long:'اللغة الإنجليزية',art:english}];
 export const subject=id=>SUBJECTS.find(s=>s.id===id);

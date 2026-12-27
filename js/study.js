@@ -1,9 +1,8 @@
-// محتوى المواد الجاهز: صفحات التحديد، شرح القواعد، التدريبات، ولعبة وصّل
-import{el,store,mix,say,bidi,ltr,count,toast,mmss}from'./util.js';
-import{load,start,study,mini,part,head,go,P,save,Q,N}from'./quiz.js';
+// محتوى المواد الجاهز: صفحات التحديد، شرح القواعد، والتدريبات
+import{el,store,mix,say,bidi,count}from'./util.js';
+import{load,start,mini,P,N}from'./quiz.js';
 const mem=new Map();export const json=async u=>{if(!mem.has(u))mem.set(u,await fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}));return mem.get(u)};
-const W=n=>count(n,'كلمة','كلمتين','كلمات','كلمة');
-const S=Object.assign({unit:1,tab:'words',secs:[],extra:false},store.get('fz-study',{})),keep=()=>store.set('fz-study',S);S.mean??='en';
+const S=Object.assign({unit:1},store.get('fz-study',{})),keep=()=>store.set('fz-study',S);
 export const fail=()=>el('p',{class:'err'},'ما قدرنا نفتح هذا القسم. حدّث الصفحة وجرب مرة ثانية.');
 
 // صورة تكبر، ومعها السابق والتالي
@@ -57,62 +56,21 @@ export function lessons(it,t){
    el('div',{class:'stack'},u.r.map(rule)),...[t(it)].filter(Boolean))})()}).catch(e=>{console.error(e);box.append(fail())});
  return box}
 
-// الكلمات المختارة من الأقسام
-const vkey=(set,p,i)=>`${set.id}|${p.id}|${i}`,sure=k=>(P.know[k]||0)>1;
-function chosen(d,set){const secs=S.secs.filter(x=>d.parts.some(p=>p.id===x)),out=[];d.parts.forEach((p,pi)=>{if(secs.length&&!secs.includes(p.id))return;p.words.forEach((w,i)=>{if(w.m||S.extra)out.push({...w,key:vkey(set,p,i),qs:p.q.filter(q=>q.v===i).map(q=>q.id)})})});return out}
-const one=w=>w.qs[Math.random()*w.qs.length|0];
-
+// تدريبات الإنجليزي: أقسام بس. تضغط القسم وتجيك كل أنواع الأسئلة مخلوطة (وصّل، خيارات، صح أو خطأ، أكمل)
+const CAP=20,pick=(a,n)=>mix(a).slice(0,n);
 export function drills(it,t,s){
- const[vs,rs,gs]=it.data.sets,box=el('section',{class:'stack'+(it.visible?'':' draft')});
+ const[vs,rs,gs]=it.data.sets,box=el('section',{class:'stack dr'+(it.visible?'':' draft')});
  Promise.all([load(vs),load(rs),load(gs)]).then(([v,r,g])=>{
-  const words=()=>{const pickd=chosen(v,vs),secs=S.secs,name=secs.length===1?(p=>`${p.t}, page ${p.p}`)(v.parts.find(p=>p.id===secs[0])||v.parts[0]):secs.length?'My sections':'All vocabulary',ids=()=>pickd.map(one);
-   const sec=p=>{const ws=p.words.map((w,i)=>[w,i]).filter(([w])=>w.m||S.extra),k=ws.filter(([,i])=>sure(vkey(vs,p,i))).length;return el('button',{class:'sec','aria-pressed':String(secs.includes(p.id)),onclick:()=>{S.secs=secs.includes(p.id)?secs.filter(x=>x!==p.id):[...secs,p.id];keep();draw()}},el('b',{dir:'ltr'},p.t),el('span',{},`الوحدة ${p.u}، صفحة ${p.p}`),el('span',{class:'muted small'},k?`حافظ ${k} من ${ws.length}`:W(ws.length)))};
-   const rows=el('ul',{class:'wl'},pickd.map(w=>{const m=el('span',{class:'m'},el('b',{},w.ar),el('small',{class:'muted',dir:'ltr'},w.en),el('small',{},...say(w.tip)));return el('li',{onclick:()=>m.classList.add('on')},el('b',{class:'w',dir:'ltr'},w.w),m)}));
-   const hide=el('button',{'aria-pressed':'false',onclick:()=>{const on=rows.classList.toggle('veil');hide.setAttribute('aria-pressed',String(on));rows.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));hide.textContent=on?'أظهر المعاني':'غطِّ المعاني وسمّع'}},'غطِّ المعاني وسمّع');
-   return[el('div',{},el('h3',{},'اختر قسم، أو خلها كلها مع بعض'),el('p',{class:'muted small'},'تقدر تختار أكثر من قسم.')),
-    el('div',{class:'secs'},el('button',{class:'sec all','aria-pressed':String(!secs.length),onclick:()=>{S.secs=[];keep();draw()}},el('b',{},'الكل مع بعض'),el('span',{},W(chosenAll(v)))),v.parts.map(sec)),
-    el('label',{class:'chk'},el('input',{type:'checkbox',checked:S.extra,onchange:e=>{S.extra=e.target.checked;keep();draw()}}),'أضف باقي كلمات التمرين اللي ما تحددت'),
-    el('div',{class:'modes'},el('button',{class:'mode main',onclick:()=>{store.set('fz-match',{s,name,words:pickd.map(({w,ar,en,key})=>({w,ar,en,key}))});go(s,'match')}},el('b',{},'لعبة وصّل'),el('span',{},'كل كلمة مع معناها')),
-     el('button',{class:'mode',onclick:()=>start(s,name,ids(),{back:'drill'})},el('b',{},'خيارات'),el('span',{},W(pickd.length)+'، وكل مرة أسئلة غير')),
-     el('button',{class:'mode',onclick:()=>study(s,name,ids(),{back:'drill'})},el('b',{},'محلولة للحفظ'),el('span',{},'الجواب ظاهر بالأخضر')),
-     el('a',{class:'mode btn',href:`#${s}-quiz`},el('b',{},'الاختبار النهائي'),el('span',{},'شامل لكل المفردات'))),
-    el('div',{class:'bar2'},el('h3',{},'قائمة الكلمات'),hide),rows]};
-  const chosenAll=v=>v.parts.reduce((a,p)=>a+p.words.filter(w=>w.m||S.extra).length,0);
-  const reading=()=>[el('div',{class:'stack'},r.parts.map((p,i)=>el('section',{class:'item'},el('h3',{class:'big',dir:'ltr'},p.t),el('p',{class:'muted'},`الوحدة ${p.u}، صفحة ${p.p}`),el('p',{},...say(p.say)),
-    part({s,name:p.t,title:'أسئلة القطعة',ids:p.q.map(q=>q.id),key:rs.id+'|'+i,back:'drill'})))),
-   el('button',{class:'main wide',onclick:()=>start(s,'After Reading: all texts',r.parts.flatMap(p=>p.q.map(q=>q.id)),{back:'drill'})},'القطع كلها مع بعض')];
-  const rules=()=>{const mine=g.parts.map((p,i)=>[p,i]).filter(([p])=>p.u===S.unit),n=Math.max(...g.parts.map(p=>p.u)),allu=mine.flatMap(([p])=>p.q.map(q=>q.id));
-   return[chips(n,null,draw),el('div',{class:'parts'},mine.map(([p,i])=>part({s,name:p.t,title:p.t,sub:say(p.ar),ids:p.q.map(q=>q.id),key:gs.id+'|'+i,back:'drill'}))),
-    el('div',{class:'row'},el('button',{class:'main',onclick:()=>start(s,'Grammar, Unit '+S.unit,allu,{back:'drill'})},`كل قواعد الوحدة ${S.unit}، ${N(allu.length)}`),el('button',{onclick:()=>start(s,'All grammar',mix(g.parts.flatMap(p=>p.q.map(q=>q.id))).slice(0,40),{back:'drill'})},'40 سؤال من كل القواعد'))]};
-  const T=[['words','{Vocabulary}','الكلمات',words],['read','{After Reading}','القطع',reading],['gram','{Grammar}','القواعد',rules]];
-  function draw(){const cur=T.find(x=>x[0]===S.tab)||T[0];box.replaceChildren(el('div',{class:'trio',role:'group','aria-label':'أقسام التدريبات'},T.map(x=>el('button',{'aria-pressed':String(x===cur),onclick:()=>{S.tab=x[0];keep();draw()}},el('b',{},...say(x[1])),el('span',{},x[2])))),...cur[3](),...[t(it)].filter(Boolean))}
-  draw()}).catch(e=>{console.error(e);box.append(fail())});
+  // كل كلمة محددة لها سؤال واحد عشوائي، ومعها أسئلة وصّل
+  const words=p=>[...p.w,...p.words.map((w,i)=>w.m?pick(p.q.filter(q=>q.v===i),1).map(q=>q.id):[]).flat()],ids=p=>p.q.map(q=>q.id);
+  const row=(name,sub,key,n,make)=>{const b=P.best[key];return el('button',{class:'dn',onclick:()=>start(s,name,make(),{key,back:'drill'})},el('b',{dir:'ltr'},name),el('span',{class:'muted'},sub),el('span',{class:'dc'},b==null?N(n):`أفضل نتيجة ${b} من ${n}`))};
+  const group=(en,ar,rows)=>el('section',{class:'dg'},el('h3',{},el('bdi',{class:'en'},en),el('span',{},ar)),el('div',{class:'ds'},rows));
+  const units=[...new Set(g.parts.map(p=>p.u))].map(u=>[u,g.parts.filter(p=>p.u===u).flatMap(ids)]);
+  const all=()=>[...pick(v.parts.flatMap(p=>p.w),3),...pick(v.parts.flatMap(p=>words(p).filter(i=>!p.w.includes(i))),9),...pick(r.parts.flatMap(ids),8),...pick(units.flatMap(u=>u[1]),10)];
+  box.replaceChildren(...[el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'اختر القسم وابدأ على طول. الأسئلة تجيك من كل الأنواع.')),
+   el('button',{class:'main wide',onclick:()=>start(s,'Mixed practice',all(),{back:'drill'})},'خلطة من كل الأقسام، 30 سؤال'),
+   group('Vocabulary','الكلمات',v.parts.map((p,i)=>row(p.t,`الوحدة ${p.u}، صفحة ${p.p}`,vs.id+'|'+i,words(p).length,()=>words(p)))),
+   group('After Reading','القطع',r.parts.map((p,i)=>row(p.t,`الوحدة ${p.u}، صفحة ${p.p}`,rs.id+'|'+i,p.q.length,()=>ids(p)))),
+   group('Grammar','القواعد',units.map(([u,q])=>row('Unit '+u,'كل قواعد الوحدة '+u,gs.id+'|u'+u,Math.min(CAP,q.length),()=>pick(q,CAP)))),t(it)].filter(Boolean))
+ }).catch(e=>{console.error(e);box.append(fail())});
  return box}
-
-// لعبة وصّل: خمس كلمات كل جولة
-export function match(root,s){
- const M=store.get('fz-match',null);if(!M||M.s!==s||!M.words?.length)return go(s,'drill');
- const box=el('div',{class:'in slim quiz'});root.append(box);let alive=true,tm;
- const MA={go:'وصّل: ',tap:'اضغط الكلمة، وبعدها معناها.',ok:w=>'صح: '+w.w+'، '+w.ar,no:'لا، جرب معنى ثاني.',of:(a,b)=>`${a} من ${b}`,ar:'المعنى بالعربي',en:'المعنى بالإنجليزي',bad:t=>`صح من أول مرة، وخلصتها في ${t}. أعد اللي غلطت فيها وبتثبت.`,all:t=>`كلها صح من أول مرة، في ${t}.`,redo:n=>'أعد الغلط، '+W(n),again:'العبها مرة ثانية',back:'رجوع للتدريبات'},
-  ME={go:'Match: ',tap:'Press a word, and then press its meaning.',ok:w=>`Correct: ${w.w}, ${w.en}`,no:'No. Try another meaning.',of:(a,b)=>`${a} of ${b}`,ar:'Arabic meaning',en:'English meaning',bad:t=>`Correct the first time. Your time: ${t}. Try your mistakes again.`,all:t=>`All correct the first time. Your time: ${t}.`,redo:n=>`Try my mistakes again (${n})`,again:'Play again',back:'Back to practice'};
- const tongue=()=>{const e=S.mean==='en';box.dir=e?'ltr':'';box.lang=e?'en':'';return e?ME:MA};
- function play(words){
-  const deck=mix(words),R=[];for(let i=0;i<deck.length;i+=5)R.push(deck.slice(i,i+5));if(R.length>1&&R.at(-1).length<3){const x=R.pop();x.forEach((w,i)=>R[i%R.length].push(w))}
-  const wrong=new Map(),t0=Date.now();let k=0,done=0;
-  function round(){
-   if(!alive)return;const T=tongue(),ws=R[k];let sel=null,left=ws.length;const text=w=>S.mean==='en'?w.en:w.ar;
-   const side=(list,f,d)=>el('div',{class:'mc'},list.map(w=>{const b=el('button',{dir:d||(ltr(f(w))?'ltr':null),'aria-pressed':'false'},f(w));b._w=w;b._v=f===text;b.onclick=()=>tap(b);return b}));
-   const a=side(ws,w=>w.w,'ltr'),b=side(mix(ws),text),live=el('p',{class:'muted small','aria-live':'polite'},T.tap),meter=el('i',{style:`width:${done/words.length*100}%`});
-   function tap(n){if(n.classList.contains('bad'))return;if(!sel||sel._v===n._v){sel?.setAttribute('aria-pressed','false');sel=sel===n?null:n;sel?.setAttribute('aria-pressed','true');return}
-    const w=n._v?sel._w:n._w,v=n._v?n._w:sel._w,x=sel;sel=null;x.setAttribute('aria-pressed','false');
-    // كلمتين لهم نفس المعنى بالضبط (air و broadcast) كلها صح
-    if(text(w)===text(v)){[x,n].forEach(z=>{z.className='ok';z.disabled=true});left--;done++;if(!wrong.has(w.key))P.know[w.key]=(P.know[w.key]||0)+1;save();live.textContent=T.ok(w);meter.style.width=done/words.length*100+'%';if(!left)tm=setTimeout(()=>{k++;k<R.length?round():end()},650)}
-    else{[x,n].forEach(z=>z.classList.add('bad'));wrong.set(w.key,w);P.know[w.key]=0;save();live.textContent=T.no;setTimeout(()=>[x,n].forEach(z=>z.classList.remove('bad')),520)}}
-   box.replaceChildren(head(s,T.go+M.name,T.of(k+1,R.length),'drill',S.mean==='en'),el('div',{class:'bar'},meter),
-    el('div',{class:'two'},[['en',T.en],['ar',T.ar]].map(([v,t])=>el('button',{'aria-pressed':String(S.mean===v),onclick:()=>{if(S.mean===v)return;S.mean=v;keep();done-=ws.length-left;round()}},t))),el('div',{class:'match'},a,b),live);scrollTo(0,0)}
-  function end(){if(!alive)return;const T=tongue(),bad=[...wrong.values()],sec=Date.now()-t0,n=words.length-bad.length;
-   box.replaceChildren(...[el('p',{class:'muted'},...say(T.go+M.name)),el('h1',{class:'score'},T.of(n,words.length)),el('p',{},(bad.length?T.bad:T.all)(mmss(sec))),
-    el('div',{class:'row'},bad.length?el('button',{class:'main',onclick:()=>play(bad)},T.redo(bad.length)):null,el('button',{class:bad.length?'':'main',onclick:()=>play(words)},T.again),el('button',{onclick:()=>go(s,'drill')},T.back)),
-    bad.length?el('ul',{class:'wl'},bad.map(w=>el('li',{},el('b',{class:'w',dir:'ltr'},w.w),el('span',{class:'m'},S.mean==='en'?el('b',{},w.en):[el('b',{},w.ar),el('small',{class:'muted',dir:'ltr'},w.en)])))):null].filter(Boolean));scrollTo(0,0)}
-  round()}
- play(M.words);return()=>{alive=false;clearTimeout(tm)}}
