@@ -42,7 +42,7 @@ function english(){
  return svg(o+`<g fill="currentColor" font-family="FzD" font-weight="700" direction="ltr"><text x="100" y="58" text-anchor="middle" font-size="64">Aa Bb</text><text x="100" y="153.5" text-anchor="middle" font-size="64">Mega</text></g>`)}
 
 export const SUBJECTS=[
- {id:'bio',name:'أحياء',long:'الأحياء',art:bio,first:'quiz',tabs:{quiz:{},drill:{name:'المفردات والمفاهيم',one:'مفردات'}}},
+ {id:'bio',name:'أحياء',long:'الأحياء',art:bio,tabs:{spec:{},quiz:{},drill:{name:'المفردات',one:'مفردات'}}},
  {id:'chem',name:'كيمياء',long:'الكيمياء',art:chem},
  {id:'phys',name:'فيزياء',long:'الفيزياء',art:physics},
  {id:'math',name:'رياضيات',long:'الرياضيات',art:math},

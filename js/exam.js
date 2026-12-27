@@ -3,6 +3,7 @@
 import{el,store,mix,count,mmss}from'./util.js';
 import*as quiz from'./quiz.js';
 import{gain}from'./xp.js';
+import{json}from'./study.js';
 const{P,save,load,start,study,head,go,N}=quiz;
 const S=Object.assign({ch:1,pages:[],sec:45},store.get('fz-exam',{})),keep=()=>store.set('fz-exam',S);
 const SEC={review:'مراجعة الفصل',std:'اختبار مقنن',voc:'مراجعة المفردات',idea:'المفاهيم الرئيسية'},EXAM=['review','std'];
@@ -55,6 +56,24 @@ export async function run(root,pool,s){
   if(r.left<=0&&!stop)out()}
  const id=setInterval(show,250);show();
  return()=>{clearInterval(id);if(live())save()}}
+
+// التحديد محلول: كل أسئلة الفصل صفحة صفحة، بترتيب خيارات الكتاب، والجواب مظلل بالأخضر
+const num=q=>+(q.i.match(/السؤال (\d+)/)||[])[1]||0;
+export function marked(it,t){
+ const box=el('section',{class:'stack'+(it.visible?'':' draft')});
+ json(it.data.src).then(d=>{
+  const parts=d.parts.map(p=>({...p,q:p.q.filter(q=>q.o)})).filter(p=>p.q.length).sort((a,b)=>a.p-b.p||num(a.q[0])-num(b.q[0])),has=n=>parts.some(p=>p.ch===n);
+  const one=q=>{const o=q.o.slice(1);o.splice(q.a,0,q.o[0]);
+   return el('li',{class:'bkq'},el('p',{class:'bkt'},el('b',{class:'bkn'},String(num(q))),el('span',{},q.q)),q.img?el('img',{src:q.img,alt:'صورة السؤال '+num(q),loading:'lazy'}):null,
+    el('ul',{class:'bko'+(q.s?' few':'')},o.map((x,i)=>el('li',{class:i===q.a?'r':null},el('span',{},x),i===q.a?el('b',{role:'img','aria-label':'الجواب الصح'},'✓'):null))))};
+  (function draw(top){
+   chosen(d,has);
+   const mine=parts.filter(p=>p.ch===S.ch),next=d.chapters.find(c=>c.n>S.ch&&has(c.n)),nav=chapters(d,has,()=>draw());
+   box.replaceChildren(...[el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'كل سؤال محدد من الكتاب، والجواب الصح مظلل بالأخضر.')),nav,cname(d),
+    ...mine.map(p=>el('section',{class:'bkp'},el('h3',{},`صفحة ${p.p}، ${p.t||SEC[p.sec]}`),el('ol',{},p.q.map(one)))),
+    el('div',{class:'row'},el('a',{class:'btn main',href:`#${it.subject}-quiz`},'اختبر نفسك في الفصل '+S.ch),next?el('button',{onclick:()=>{S.ch=next.n;S.pages=[];keep();draw(true)}},'الفصل '+next.n):null),t(it)].filter(Boolean));
+   if(top)nav.scrollIntoView({block:'center'})})()}).catch(e=>{console.error(e);box.append(fail())});
+ return box}
 
 export function words(it,t,s){
  const src=it.data.sets[0],box=el('section',{class:'stack'+(it.visible?'':' draft')});
