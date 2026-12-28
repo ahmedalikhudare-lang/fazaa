@@ -47,6 +47,7 @@ mark{background:linear-gradient(transparent 12%,var(--mark) 12% 88%,transparent 
 #top nav a,#top .ic{min-height:44px;padding:6px 12px;border-radius:9px;text-decoration:none;display:inline-flex;align-items:center;gap:7px;background:none;font-weight:700;font-size:16px}
 #top nav a[aria-current]{background:var(--fill)}
 #top svg.i{width:23px;height:23px;flex:none}
+#top nav a{position:relative}#top .bdg{position:absolute;top:2px;inset-inline-start:22px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#d21f3c;color:#fff;font:700 12px/19px Fz,sans-serif;text-align:center;box-shadow:0 0 0 2px var(--desk)}@media(min-width:641px){#top .bdg{position:static;box-shadow:none}}.miss{font-weight:700}
 #top .run{background:var(--mark);color:light-dark(#16213e,#fff);font-variant-numeric:tabular-nums;direction:ltr}
 @media(max-width:640px){#top .in{gap:0;padding-inline:12px}#top nav a:not(.run) span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#top nav a,#top .ic{padding:6px 10px}#top .logo svg{display:none}}
 

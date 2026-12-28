@@ -25,6 +25,8 @@ export default async function(){
   reset:b=>account({action:'reset',...b}),
   members:async()=>must(await db.rpc('member_count')),
   history:async()=>must(await db.from('messages').select('*').order('id',{ascending:false}).limit(80)).reverse(),
+  lastMessage:async()=>must(await db.from('messages').select('id').order('id',{ascending:false}).limit(1))[0]?.id??0,
+  async unread(last){const r=await db.from('messages').select('id',{count:'exact',head:true}).gt('id',last).neq('user_id',me.id);must(r);return r.count||0},
   listen(add,remove,state){const c=db.channel('chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>remove(p.old.id)).subscribe(s=>state(s==='SUBSCRIBED'));return()=>db.removeChannel(c)},
   send:async body=>must(await db.rpc('chat_send',{body})),
   report:async id=>must(await db.rpc('chat_report',{id})),

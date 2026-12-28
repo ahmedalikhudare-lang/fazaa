@@ -1,6 +1,6 @@
 import{el,time,day,toast,count}from'./util.js';
 import{api,isAdmin}from'./api.js';
-import{SUBJECTS}from'./subjects.js';
+import*as unread from'./unread.js';
 const HUE=['light-dark(#0c7a48,#7fe0ad)','light-dark(#6a32c9,#cdb4ff)','light-dark(#b83c08,#ffb38f)','light-dark(#1b55e2,#a9c4ff)','light-dark(#a01d3b,#ffb0c1)','light-dark(#0a7584,#8fe0ec)'];
 const hue=id=>HUE[[...id].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7)%6];
 const secs=n=>count(n,'ثانية','ثانيتين','ثواني','ثانية');
@@ -11,7 +11,7 @@ export function page(root){
  const me=api.me(),seen=new Map();let lastDay='',alive=true,busy=false;
  const low=()=>log.scrollHeight-log.scrollTop-log.clientHeight<120,down=()=>log.scrollTop=log.scrollHeight;
  const act=(t,f)=>el('button',{onclick:async e=>{e.target.disabled=true;try{await f();}catch(x){toast('ما ضبطت. جرب مرة ثانية.');e.target.disabled=false}}},t);
- function add(m){if(!alive||seen.has(m.id))return;log.querySelector('.none')?.remove();const stick=low(),mine=m.user_id===me.id,d=day(m.created_at);
+ function add(m){if(!alive||seen.has(m.id))return;unread.mark(m.id);log.querySelector('.none')?.remove();const stick=low(),mine=m.user_id===me.id,d=day(m.created_at);
   if(d!==lastDay){log.append(el('p',{class:'dayl'},d));lastDay=d}
   const n=el('article',{class:'msg'+(mine?' me':''),style:'--who:'+hue(m.user_id)},el('header',{},el('b',{},mine?'أنت':m.name),m.admin?el('span',{class:'small'},'الأدمن'):null,el('time',{},time(m.created_at))),el('p',{style:'white-space:pre-line'},m.body),
    isAdmin()?el('div',{class:'act'},act('احذف',()=>api.remove(m.id)),mine?null:[act('اكتم ساعة',async()=>{await api.mute(m.user_id,1);toast('انكتم ساعة.')}),act('اكتم يوم',async()=>{await api.mute(m.user_id,24);toast('انكتم يوم.')})])
@@ -35,5 +35,5 @@ export function page(root){
  const hist=()=>api.history().then(a=>{if(!alive)return;a.forEach(add);if(!seen.size&&!log.children.length)log.append(el('p',{class:'dayl none'},'ما فيه رسائل للحين. ابدأ أنت.'));down()}).catch(()=>toast('ما قدرنا نجيب الرسائل. حدّث الصفحة.'));
  hist();let was=null;
  const stop=api.listen(add,id=>{seen.get(id)?.remove();seen.delete(id)},on=>{if(on&&was===false)hist();if(!on&&was)net.textContent='انقطع الاتصال، نحاول نرجعه.';else if(on)net.textContent='رسالة كل 15 ثانية. المراقب يمنع السب والروابط وأرقام الجوال.';was=on});
- document.body.classList.add('chatting');
- return()=>{alive=false;stop();clearInterval(iv);document.body.classList.remove('chatting')}}
+ unread.reading(true);document.body.classList.add('chatting');
+ return()=>{alive=false;stop();unread.reading(false);clearInterval(iv);document.body.classList.remove('chatting')}}
