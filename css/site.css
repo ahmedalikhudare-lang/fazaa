@@ -310,3 +310,9 @@ h4{margin:0;font-size:17px}
 
 /* مقاطع الموقع */
 .clip{max-width:860px;width:100%}.vids:has(>.clip:only-child){grid-template-columns:minmax(0,1fr)}.clip .fr{background:#000}.clip video{object-fit:contain}.vp{font-weight:700;margin:0}
+.boss{display:grid;gap:12px;padding:clamp(20px,4vw,32px);border-radius:18px;background:#17130a radial-gradient(120% 130% at 100% 0,#5a4311 0,#241c0b 48%,#120f08 100%);color:#fbf3dc;border:2px solid #d9a92f}
+.ruled .boss>*,.boss h2,.boss p{background:none!important;box-shadow:none}
+.boss .bt{color:#f0c65a;font-weight:700}.boss h2{font:700 clamp(40px,11vw,64px)/1.1 FzD,Fz,serif;color:#ffd766}
+.boss .hp{display:grid;gap:7px}.boss .hp>div:first-child{display:flex;justify-content:space-between;gap:10px}.boss .bar{height:16px;border-radius:9px;background:#3b0f12;overflow:hidden}.boss .bar i{display:block;height:100%;background:#e5383b;border-radius:9px}
+.boss button{min-height:52px;font-weight:700}.boss .gold{background:#ffcf4a;color:#231a05;padding-inline:28px;font-size:19px}.boss .line{background:none;color:#fbf3dc;border:1.5px solid #8a6d25}
+.fold summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}

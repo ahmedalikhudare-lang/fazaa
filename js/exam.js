@@ -34,8 +34,7 @@ export function book(it,t,s){
     el('div',{class:'when'},el('h3',{},'الوقت لكل سؤال'),set('الوقت لكل سؤال',[[30,'30 ثانية'],[45,'45 ثانية'],[60,'دقيقة'],[0,'بدون وقت']],S.sec,v=>{S.sec=v;keep();draw()})),
     el('div',{class:'modes duo'},el('button',{class:'mode main',onclick:()=>timed(s,name,list,{key})},el('b',{},'ابدأ الاختبار'),el('span',{},N(list.length)+(S.sec?` في ${mmss(list.length*S.sec*1000)}`:'، بدون وقت'))),
      el('button',{class:'mode',onclick:()=>study(s,name,list,{key})},el('b',{},'احفظها محلولة'),el('span',{},'الجواب ظاهر بالأخضر'))),
-    el('div',{class:'row'},el('button',{onclick:()=>timed(s,'شامل كل الفصول',mix(all).slice(0,40))},`شامل كل الفصول، ${N(Math.min(40,all.length))}`),
-     el('button',{disabled:!miss.length,onclick:()=>start(s,'مراجعة أخطائي',mix(miss).slice(0,40))},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),t(it)].filter(Boolean))})()}).catch(e=>{console.error(e);box.append(fail())});
+    el('div',{class:'row'},el('button',{disabled:!miss.length,onclick:()=>start(s,'مراجعة أخطائي',mix(miss).slice(0,40))},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),t(it)].filter(Boolean))})()}).catch(e=>{console.error(e);box.append(fail())});
  return box}
 
 // يشغل الاختبار ومعه التايمر. الوقت يوقف وأنت تقرأ الجواب، وأسئلة الإعادة بدون وقت

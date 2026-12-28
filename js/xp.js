@@ -1,18 +1,23 @@
 // نقاط XP: كل سؤال صح بـ 10 مرة في اليوم، وجلسة التركيز بـ 30. الحساب الأخير عند السيرفر
 import{el,store,count}from'./util.js';
 import{api}from'./api.js';
-export const ONE=10,FOCUS=30,WATCH=15,VIDS=false;
-const K='fz-xp',day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),blank=()=>({who:null,day:day(),seen:[],q:[],f:false,v:[],vin:[],today:0,total:0});
+export const ONE=10,AGAIN=3,FOCUS=30,WATCH=15,VIDS=false;
+const K='fz-xp',day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),blank=()=>({who:null,day:day(),seen:[],q:[],f:false,v:[],vin:[],h:0,today:0,total:0});
 let S=Object.assign(blank(),store.get(K,{})),busy=null,tm;
 const subs=new Set(),keep=()=>{store.set(K,S);subs.forEach(f=>f(S))},fresh=()=>{if(S.day!==day()){S.day=day();S.seen=[];S.today=0}};
 export const watch=f=>{subs.add(f);f(S);return()=>subs.delete(f)};
 export const pts=n=>n.toLocaleString('en-US')+' XP';
 // ما نأجل مع كل جواب جديد: أول جواب يحدد وقت الإرسال، فاللي يحل بسرعة ما تتأخر نقاطه
 let due=0;const later=(ms=800)=>{const t=Date.now()+ms;if(tm&&due<=t)return;clearTimeout(tm);due=t;tm=setTimeout(()=>{tm=0;send()},ms)};
-// يرجع كم نقطة كسب. نفس السؤال ما ينحسب مرتين في اليوم
-export function gain(id){fresh();if(S.seen.includes(id))return 0;S.seen.push(id);S.q.push(id);S.today+=ONE;S.total+=ONE;keep();later();return ONE}
-// اللي غلط أو قال «ماني عارف» شاف الجواب، فالسؤال ما عليه نقاط لين بكرة
-export function miss(id){fresh();if(!S.seen.includes(id)){S.seen.push(id);keep()}}
+// أول محاولة للسؤال بـ 10، والثانية (يوم ثاني) بـ 3، وبعدها ما ينحسب. والغلط محاولة.
+// عدد المحاولات محفوظ لكل حساب في الجهاز، وتسجيل الخروج ما يمسحه. k بصمة السؤال، فالمكرر في قسمين يعتبر سؤال واحد
+let T=null;const tkey=()=>'fz-try-'+(api.me()?.id||'x'),tries=()=>T?.k===tkey()?T.m:(T={k:tkey(),m:store.get(tkey(),{})}).m;
+function attempt(id,k){fresh();if(S.seen.includes(k)||S.seen.includes(id))return-1;const m=tries(),n=m[k]||0;m[k]=n+1;store.set(tkey(),m);S.seen.push(k);return n}
+// يرجع كم نقطة كسب. السيرفر يحسب بالعشرات، فنقاط الإعادة تتجمع في S.h وتنرسل كل ما كملت 10
+export function gain(id,k=id){const n=attempt(id,k);if(n<0)return 0;const p=n===0?ONE:n===1?AGAIN:0;
+ if(n===0)S.q.push(id);else if(p){S.h+=p;if(S.h>=ONE){S.h-=ONE;S.q.push(id)}}
+ S.today+=p;S.total+=p;keep();if(S.q.length)later();return p}
+export function miss(id,k=id){if(attempt(id,k)>=0)keep()}
 export function focus(min){if(min<20)return;fresh();S.f=true;S.today+=FOCUS;S.total+=FOCUS;keep();later(200)}
 // المقطع ينحسب مرة وحدة. ما نزيد النقاط هنا، ننتظر السيرفر يأكدها
 export const watched=id=>S.vin.includes(id)?'in':S.v.includes(id)?'wait':'';
@@ -24,7 +29,7 @@ export async function send(sync){
  if(ok===false)later(3e4)}
 async function post(sync){
  if(!api.me()||!sync&&!S.q.length&&!S.f&&!(VIDS&&S.v.length))return null;const a=S.q.slice(0,100),f=S.f;
- try{await clips().catch(()=>{});const r=await api.earn(a,f);if(r.ok){S.q=S.q.slice(a.length);if(f)S.f=false;const wait=S.q.length*ONE;S.today=r.today+wait;S.total=r.total+wait;keep();return true}}
+ try{await clips().catch(()=>{});const r=await api.earn(a,f);if(r.ok){S.q=S.q.slice(a.length);if(f)S.f=false;const wait=S.q.length*ONE;S.today=r.today+wait;S.total=r.total+wait+S.h;keep();return true}}
  catch(e){}
  return false}
 // اللي حل قبل ما يسجل، نقاطه تدخل حسابه. ولو دخل حساب ثاني يبدأ من نقاط ذاك الحساب
@@ -37,7 +42,7 @@ const row=(x,max)=>el('li',{class:x.me?'me':null},el('b',{class:'n'},x.n),el('sp
 // أول ثلاثة واقفين على كتب: كل ما زاد ترتيبه زادت الكتب تحته
 const COVER=['#1b55e2','#0c7a48','#6a32c9','#c8440c'];
 const pod=(x,i)=>el('li',{class:'p'+(i+1)+(x.me?' me':'')},el('b',{class:'nm'},x.name),el('span',{class:'pt',dir:'ltr'},pts(x.pts)),el('div',{class:'st','aria-hidden':'true'},Array.from({length:4-i},(_,k)=>el('i',{style:`background:${COVER[(k+i)%4]};margin-inline:${[0,7,3,9][k]}px ${[6,0,8,2][k]}px`}))),el('b',{class:'pl'},['الأول','الثاني','الثالث'][i]));
-const how=()=>el('section',{class:'how'},el('h2',{},'قاعدة النقاط'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح من أول مرة، في أي مادة. ونفس السؤال ينحسب مرة وحدة في اليوم، واللي تغلط فيه ما عليه نقاط لين بكرة.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),VIDS?el('li',{},el('b',{dir:'ltr'},WATCH+' XP'),'لكل مقطع شرح تشوفه كامل، مرة وحدة لكل مقطع.'):null,el('li',{},el('b',{dir:'ltr'},'3,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
+const how=()=>el('section',{class:'how'},el('h2',{},'قاعدة النقاط'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح من أول مرة، في أي مادة.'),el('li',{},el('b',{dir:'ltr'},'3 XP'),'لو حليت نفس السؤال مرة ثانية في يوم ثاني. وبعدها ما ينحسب.'),el('li',{},el('b',{dir:'ltr'},'0 XP'),'لو غلطت أو ضغطت «ماني عارف»، وتنحسب عليك محاولة.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),VIDS?el('li',{},el('b',{dir:'ltr'},WATCH+' XP'),'لكل مقطع شرح تشوفه كامل، مرة وحدة لكل مقطع.'):null,el('li',{},el('b',{dir:'ltr'},'3,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
 export async function page(root){
  const me=api.me(),box=el('div',{class:'in slim page stack bd'},el('h1',{},'المتصدرين'));root.append(box);
  if(!me){box.append(el('p',{},S.total?`جمعت ${pts(S.total).replace(' XP','')} نقطة على هذا الجهاز. سجّل وتدخل حسابك، وتنافس دفعتك.`:'سجّل وابدأ حل، وكل سؤال صح يرفعك في الترتيب.'),el('div',{class:'row'},el('a',{class:'btn main',href:'#account-new'},'أنشئ حسابك'),el('a',{class:'btn',href:'#account'},'عندي حساب')),how());return}

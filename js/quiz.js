@@ -15,13 +15,15 @@ const EN={tf:['True','False'],exit:'Exit',of:(a,b)=>`${a} of ${b}`,qof:(a,b)=>`Q
  back:{quiz:'Back to tests',drill:'Back to practice',video:'Back to the lesson'},learn:n=>'Study: '+n,show:'Show the answers',hide:'Hide the answers',tell:'Say the answer to yourself, and then press any choice to see it.',ready:'I’m ready. Test me'};
 const speak=ids=>ids.length&&ids.every(i=>Q.get(i)?.en)?EN:AR,face=T=>T===EN?{dir:'ltr',lang:'en'}:{},named=(T,n)=>T===EN&&!ltr(n)?'English test':n;
 const K='fz-quiz';
-export const P=Object.assign({best:{},miss:[],run:null,learn:null,know:{}},store.get(K,{}));
+export const P=Object.assign({best:{},miss:[],run:null,learn:null,know:{},boss:{}},store.get(K,{}));
 export const save=()=>store.set(K,P);
+// بصمة السؤال من نصه وخياراته
+const print=q=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of q.q+'|'+(q.o?[...q.o].sort().join('|'):q.k)+'|'+(q.img||'')){const x=c.codePointAt(0);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677)}return((a>>>0)*2097152+(b>>>11)).toString(36)};
 const files=new Map();export const Q=new Map();
 export async function load(item){
  if(files.has(item.id))return files.get(item.id);
  const src=item.src||item.data?.src,d=src?await fetch(src,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}):item.data.quiz;
- d.parts.forEach((p,i)=>{p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${q.at??j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)});boards(item,p)});
+ d.parts.forEach((p,i)=>{p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${q.at??j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;q.pk=print(q);if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)});boards(item,p)});
  files.set(item.id,d);return d}
 // أسئلة وصّل من كلمات القسم المحددة: من 3 إلى 5 كلمات في السؤال، ورقم ثابت لكل سؤال
 function boards(item,p){const ws=(p.words||[]).map((w,i)=>({w:w.w,en:w.en,m:w.m,key:`${item.id}|${p.id}|${i}`})).filter(w=>w.m);p.w=[];if(ws.length<3)return;
@@ -33,8 +35,10 @@ const plus=n=>n?el('span',{class:'xp'},`+${n} XP`):null;
 export const won=(n,T=AR)=>n?el('p',{class:'won'},el('span',{},T.won,el('b',{dir:'ltr'},n+' XP')),el('a',{href:api.me()?'#board':'#account-new'},api.me()?T.rank:T.join)):null;
 export const N=n=>count(n,'سؤال','سؤالين','أسئلة','سؤال');
 export const go=(s,v)=>{const h='#'+s+'-'+v;if(location.hash===h)dispatchEvent(new HashChangeEvent('hashchange'));else location.hash=h};
+// البيج بوس طويل، فلو بدأ اختبار ثاني ينحفظ مكانه ويكمله بعدين
+const hold=()=>{const r=P.run;if(r?.boss&&r.queue.length)P.boss[r.s]=r};
 // يبدأ اختبار أو حفظ من أي مكان في الموقع، و back القسم اللي يرجع له
-export function start(s,name,ids,{key,back='quiz',keep}={}){P.run={s,name,ids:keep?[...ids]:mix(ids),ok:[],bad:[],key,back};P.run.queue=[...P.run.ids];save();go(s,'run')}
+export function start(s,name,ids,{key,back='quiz',keep,boss}={}){hold();P.run={s,name,ids:keep?[...ids]:mix(ids),ok:[],bad:[],key,back,boss};P.run.queue=[...P.run.ids];save();go(s,'run')}
 export function study(s,name,ids,{key,back='quiz',keep}={}){P.learn={s,name,ids,i:0,hide:false,key,back,keep};save();go(s,'learn')}
 const known=(q,yes)=>{if(q.word)P.know[q.word]=yes?(P.know[q.word]||0)+1:0};
 const note=(id,yes)=>{const q=Q.get(id);known(q,yes);if(!yes&&!P.miss.includes(id))P.miss.push(id)};
@@ -46,22 +50,35 @@ export function part({s,name,title,sub,ids,key,back,keep,names=['احفظ','اخ
 
 // الشامل ياخذ من كل قسم بالتساوي
 const spread=(gs,n)=>{const g=gs.map(mix),out=[];while(out.length<n&&g.some(x=>x.length))for(const x of g)if(x.length&&out.length<n)out.push(x.pop());return out};
-const whole=(it,ids,s,back)=>{const key=it.id+'|all',b=P.best[key],n=Math.min(40,ids.flat().length);return el('div',{class:'part'},el('h3',{},'الاختبار الشامل'),el('p',{class:'small'},it.data.all+'، والأسئلة تتغير كل مرة'),
- el('p',{class:'muted small'},b==null?N(n):`أفضل نتيجة ${b} من ${n}`),el('div',{class:'bar'},el('i',{style:`width:${(b||0)/n*100}%`})),
- el('div',{class:'row'},el('button',{class:'main',onclick:()=>start(s,'الاختبار الشامل',spread(ids,n),{key,back})},'اختبرني')))};
+// البيج بوس: كل أسئلة المادة مرة وحدة. دمه ينقص مع كل سؤال ينحل، ويوقف متى ما بغى ويكمل بعدين
+export async function boss(s,name,pool){
+ for(const it of pool)if(it.visible!==false)await load(it).catch(()=>{});
+ const seen=new Set(),ids=[];for(const it of pool)for(const p of files.get(it.id)?.parts||[])for(const q of p.q)if(it.visible!==false&&!seen.has(q.pk)){seen.add(q.pk);ids.push(q.id)}
+ if(!ids.length)return null;
+ const key='boss|'+s,en=speak(ids)===EN,box=el('section',{class:'boss'});
+ const begin=()=>{delete P.boss[s];if(P.run?.boss&&P.run.s===s)P.run=null;start(s,en?'The Big Boss':'البيج بوس',ids,{key,boss:1})};
+ (function draw(sure){
+  let r=P.run?.boss&&P.run.s===s?P.run:P.boss[s];if(!r?.queue.length)r=null;
+  const n=r?r.ids.length:ids.length,left=r?r.queue.length:n,b=P.best[key];
+  box.replaceChildren(...[el('p',{class:'bt'},'الاختبار الشامل النهائي'),el('h2',{},'البيج بوس'),el('p',{},`كل أسئلة ${name} في اختبار واحد. تقدر توقف وتكمل بعدين من نفس المكان.`),
+   el('div',{class:'hp'},el('div',{},el('span',{},r?'باقي من البوس':'دم البوس'),el('b',{dir:r?'ltr':null},r?`${left} / ${n}`:N(n))),el('div',{class:'bar'},el('i',{style:`width:${left/n*100}%`}))),
+   b!=null&&el('p',{},b>=n?'هزمته كامل!':`أفضل نتيجة لك ${b} من ${ids.length}`),
+   el('div',{class:'row'},r?el('button',{class:'gold',onclick:()=>{if(P.run!==r){hold();delete P.boss[s];r.queue=r.queue.filter(i=>Q.has(i));for(const k of['ids','ok','bad'])r[k]=r[k].filter(i=>Q.has(i));P.run=r;save()}go(s,'run')}},'كمّل المواجهة'):el('button',{class:'gold',onclick:begin},'واجه البوس'),
+    r&&el('button',{class:'line',onclick:()=>{if(sure)begin();else{draw(true);setTimeout(()=>box.isConnected&&draw(),3500)}}},sure?'متأكد؟ اضغط مرة ثانية':'ابدأ من جديد'))].filter(Boolean))})();
+ return box}
 export async function list(root,items,s,tools,pool=items,back='quiz'){
- let all=[];const cards=[],full=items.some(i=>i.data.all);
+ let all=[];const cards=[];
  for(const it of pool)if(!items.includes(it))await load(it).catch(()=>{});
  for(const it of items){
   let d;try{d=await load(it)}catch(e){cards.push(el('section',{class:'item'},el('h2',{},it.title),el('p',{class:'err'},'ما قدرنا نفتح هذا الاختبار. حدّث الصفحة وجرب مرة ثانية.'),tools(it)));continue}
   const ids=d.parts.map(p=>p.q.map(q=>q.id)),one=d.parts.length===1;if(it.visible)all.push(...ids);
   cards.push(el('section',{class:'item'+(it.visible?'':' draft')},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.note||'',ids.length>1?[it.data.note?'، ':'',N(ids.flat().length)]:'')),
-   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back,...(it.data.exam?{keep:1,names:['مع الإجابة','بدون إجابة']}:{})})),it.data.all?whole(it,ids,s,back):null),tools(it)))}
+   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back,...(it.data.exam?{keep:1,names:['مع الإجابة','بدون إجابة']}:{})}))),tools(it)))}
  const miss=P.miss.filter(i=>Q.has(i)&&pool.some(x=>i.startsWith(x.id+'|')));
  if(!all.length)all=[[...Q.keys()].filter(i=>items.some(x=>i.startsWith(x.id+'|')))];
  const go40=(name,en,x)=>()=>start(s,speak(x.flat())===EN?en:name,x===all?spread(all,40):mix(x).slice(0,40),{back});
  root.append(el('div',{class:'row'},P.run?.s===s&&P.run.queue.length?el('button',{class:'main',onclick:()=>go(s,'run')},'كمّل اختبارك'):null,
-  full||items.every(i=>i.data.exam)?null:el('button',{onclick:go40(back==='drill'?'تدريب شامل':'اختبار شامل','Mixed test',all)},(back==='drill'?'تدريب شامل، ':'اختبار شامل، ')+N(Math.min(40,all.flat().length))),
+  back!=='drill'?null:el('button',{onclick:go40('تدريب شامل','Mixed test',all)},'تدريب شامل، '+N(Math.min(40,all.flat().length))),
   el('button',{disabled:!miss.length,onclick:go40('مراجعة أخطائي','My mistakes',miss)},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),...cards)}
 
 const strip=(n,at,cls,pick,T=AR)=>el('div',{class:'nums',role:'group','aria-label':T.nums},Array.from({length:n},(_,i)=>el('button',{class:cls(i),'aria-current':i===at?'true':null,onclick:()=>pick(i)},i+1)));
@@ -92,7 +109,7 @@ export function mini(ids,key){
  function ask(){const id=ids[k],q=Q.get(id),opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
   const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),dunno=el('button',{class:'dunno',onclick:()=>done(null)},T.dunno),pair=el('div',{class:'pair'},hint,dunno),
    next=el('button',{class:'main',hidden:true,onclick:()=>{k++;k<ids.length?ask():end();box.scrollIntoView({block:'nearest'})}},k===ids.length-1?T.res:T.next);
-  function done(t){const yes=t===right(q),xp=yes?gain(id):(miss(id),0);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
+  function done(t){const yes=t===right(q),xp=yes?gain(id,q.pk):(miss(id,q.pk),0);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
   for(const b of opts.children)b.onclick=()=>done(b._t);
   box.replaceChildren(...[el('p',{class:'muted small'},T.qof(k+1,ids.length)),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
  function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},T.of(ok,ids.length)),el('p',{},ok===ids.length?T.full:T.saved),el('button',{onclick:()=>{k=ok=0;ask()}},T.redo))}
@@ -114,18 +131,20 @@ export async function run(root,items,s){
   let fresh=!done;
   // «التالي» قبل ما يجاوب: السؤال ينتظر دوره ولا يضيع
   function step(){if(fresh&&r.queue[0]===id&&r.queue.length>1){r.queue.push(r.queue.shift());const a=r.queue.filter(i=>!bad(i)),z=r.queue.filter(bad);r.queue=[...a,...z]}ask()}
-  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id):(miss(id),0);r.xp=(r.xp||0)+xp;
+  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id,q.pk):(miss(id,q.pk),0);r.xp=(r.xp||0)+xp;
    if(yes){r.queue=r.queue.filter(i=>i!==id);if(!bad(id)){r.ok.push(id);known(q,true)}P.miss=P.miss.filter(i=>i!==id||bad(id))}
    else{if(!bad(id))r.bad.push(id);note(id,false);r.queue=[...r.queue.filter(i=>i!==id),id]}
    save();show(t,yes?T.yes:t===null?T.none2:T.no2,yes,xp);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}
   const show=(t,head,yes,xp)=>{paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},head),plus(xp),...reason(q)].filter(Boolean));
    why.hidden=false;pair.hidden=true;next.disabled=false;next.textContent=r.queue.length?T.next:T.res};
-  const numbers=()=>strip(r.ids.length,pos,i=>{const x=r.ids[i];return r.queue.includes(x)?bad(x)?'b':'':'g'},i=>ask(r.ids[i]),T);let nums=numbers();
+  const strips=()=>strip(r.ids.length,pos,i=>{const x=r.ids[i];return r.queue.includes(x)?bad(x)?'b':'':'g'},i=>ask(r.ids[i]),T);
+  // البوس أسئلته كثيرة، فالأرقام مطوية
+  const numbers=()=>r.boss?el('details',{class:'fold',open:nums?.open||false},el('summary',{},T.nums),strips()):strips();let nums;nums=numbers();
   const meter=el('div',{class:'bar'},el('i',{style:`width:${(r.ids.length-r.queue.length)/r.ids.length*100}%`}));
   box.replaceChildren(...[head(s,named(T,r.name),T.of(pos+1,r.ids.length),r.back,T===EN),meter,again&&el('p',{class:'again'},T.again(r.queue.filter(bad).length)),figure(q),lead(q),title(q),opts,pair,tip,why,el('div',{class:'nav'},prev,next),nums].filter(Boolean));
   if(done)show(null,T.done,true);scrollTo(0,0)}
  function finish(){
-  const n=r.ok.length,t=r.ids.length,bads=[...r.bad],back=r.back||'quiz';if(r.key)P.best[r.key]=Math.max(P.best[r.key]||0,n);P.run=null;save();
+  const n=r.ok.length,t=r.ids.length,bads=[...r.bad],back=r.back||'quiz';if(r.key)P.best[r.key]=Math.max(P.best[r.key]||0,n);P.run=null;if(r.boss)delete P.boss[s];save();
   const line=T.line(n/t);
   box.replaceChildren(...[el('p',{class:'muted'},...say(named(T,r.name))),el('h1',{class:'score'},T.of(n,t)),el('p',{},line),won(r.xp,T),
    el('div',{class:'row'},bads.length?el('button',{class:'main',onclick:()=>start(s,T.badName,bads,{back})},T.redoBad(bads.length)):null,el('button',{class:bads.length?'':'main',onclick:()=>go(s,back)},T.back[back]||T.back.quiz)),

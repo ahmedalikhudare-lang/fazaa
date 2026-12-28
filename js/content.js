@@ -15,11 +15,11 @@ export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|em
 // محتوى ثابت مع ملفات الموقع نفسه، مو في السيرفر، فما له أزرار أدمن
 const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: الاختبارات الدورية محلولة',data:{src:'data/math/dawri.json',papers:1,note:'نفس أسئلة الملخص، وكل سؤال معه حله. الأرقام ممكن تتغير في النهائي.'}},
  {id:'math-dawri-drill',kind:'drill',title:'بأرقام ثانية',data:{src:'data/math/dawri-drill.json',plain:1}},
- {id:'math-units',kind:'quiz',title:'اختبارات الوحدات',data:{src:'data/math/units.json',all:'كل الوحدات'}},
+ {id:'math-units',kind:'quiz',title:'اختبارات الوحدات',data:{src:'data/math/units.json'}},
  {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
 // اختبار سابق كان عن بعد، بنفس أسئلته وترتيب خياراته. له تبويب لحاله (test35) غير اختبارات الفصول
 FIXED.push({id:'chem-35',subject:'chem',kind:'test35',title:'اختبار 35 سؤال',visible:true,fixed:true,data:{src:'data/chem/ikhtibar35.json',exam:1,note:'أسئلة اختبار سابق كان عن بعد، من الفصول 1 و2 و3 و5.'}});
-FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات الفصول',visible:true,fixed:true,data:{src:'data/chem/quiz.json',all:'كل الفصول'}});
+FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات الفصول',visible:true,fixed:true,data:{src:'data/chem/quiz.json'}});
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];
@@ -48,7 +48,7 @@ export async function page(root,id,part){
  async function draw(){
   const mine=(await items()).filter(i=>i.subject===id&&i.kind===k.id),t=tools(draw);box.replaceChildren();
   if(!mine.length){box.append(el('div',{class:'empty'},el('p',{},k.empty),isAdmin()?el('a',{class:'btn main',href:'#admin'},'أضف '+k.one):k.id!=='spec'?el('a',{class:'btn',href:`#${id}-spec`},'شوف التحديدات'):el('a',{class:'btn',href:'#pomodoro'},'ذاكر بالبومودورو')));return}
-  if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)];box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
+  if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)],B=await quiz.boss(id,s.long,pool).catch(()=>null);if(B)box.append(B);box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
   if(mine[0].data.exam)return quiz.list(box,mine,id,t,mine,k.id);
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
   if(k.id==='drill')return box.append(...mine.map(i=>i.data.prob?problems(i,t):i.data.book?exam.words(i,t,id):drills(i,t,id)));
