@@ -8,7 +8,10 @@ export default async function(){
  const must=r=>{if(r.error)throw r.error;return r.data};
  async function load(user){
   if(!user){me=null;return}
-  const{data}=await db.from('profiles').select('id,name,role').eq('id',user.id).maybeSingle();
+  const K='fz-me',{data,error}=await Promise.race([db.from('profiles').select('id,name,role').eq('id',user.id).maybeSingle(),new Promise(ok=>setTimeout(ok,5000,{error:1}))]);
+  // النت ضعيف؟ المسجل يبقى داخل بآخر اسم محفوظ، والصلاحيات يحددها السيرفر
+  if(error){let c=null;try{c=JSON.parse(localStorage.getItem(K))}catch(e){}if(me?.id!==user.id)me=c?.id===user.id?{...c,phone:user.email.split('@')[0]}:null;return}
+  try{data?localStorage.setItem(K,JSON.stringify({id:data.id,name:data.name})):localStorage.removeItem(K)}catch(e){}
   me=data?{...data,phone:user.email.split('@')[0]}:null}
  await load((await db.auth.getSession()).data.session?.user);
  db.auth.onAuthStateChange((e,s)=>{if(e==='SIGNED_OUT'||e==='SIGNED_IN')setTimeout(async()=>{const a=me?.id;await load(s?.user);if(a!==me?.id)subs.forEach(f=>f())})});

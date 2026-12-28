@@ -17,11 +17,11 @@ const now=()=>location.hash.slice(1).split('-');
 let runLink;
 function top(){
  const[p]=now(),me=api.me(),link=(h,ic,t)=>el('a',{href:'#'+h,'aria-current':p===h?'page':null,html:ICON[ic]+'<span></span>'},''),nav=el('nav',{'aria-label':'الموقع'});
- for(const[h,i,t]of[['pomodoro','clock','البومودورو'],['board','cup','المتصدرين'],['chat','chat','الشات'],['account','user',me?me.name.split(' ')[0]:'دخول']]){const a=link(h,i);a.querySelector('span').textContent=t;nav.append(a);if(h==='pomodoro')runLink=a}
+ if(me)for(const[h,i,t]of[['pomodoro','clock','البومودورو'],['board','cup','المتصدرين'],['chat','chat','الشات'],['account','user',me?me.name.split(' ')[0]:'دخول']]){const a=link(h,i);a.querySelector('span').textContent=t;nav.append(a);if(h==='pomodoro')runLink=a}
  const b=el('button',{class:'ic','aria-label':dark()?'الوضع النهاري':'الوضع الليلي',html:ICON[dark()?'sun':'moon'],onclick:()=>{root.dataset.theme=dark()?'light':'dark';try{localStorage.setItem('fz-theme',root.dataset.theme)}catch(e){}top()}});
  $('#top').replaceChildren(el('div',{class:'in'},el('a',{class:'logo',href:'#home',html:LOGO+'<span></span>'}),nav,b));$('#top .logo span').textContent=SITE.name;
  $('meta[name=theme-color]').content=getComputedStyle(document.body).backgroundColor;pill()}
-function pill(){if(!runLink)return;runLink.classList.toggle('run',pomo.S.on);runLink.querySelector('span').textContent=pomo.S.on?mmss(pomo.left()):'البومودورو';document.title=(pomo.S.on?mmss(pomo.left())+' ':'')+SITE.name}
+function pill(){if(!runLink?.isConnected)return;runLink.classList.toggle('run',pomo.S.on);runLink.querySelector('span').textContent=pomo.S.on?mmss(pomo.left()):'البومودورو';document.title=(pomo.S.on?mmss(pomo.left())+' ':'')+SITE.name}
 pomo.watch(pill);
 
 function home(){
@@ -38,10 +38,10 @@ function home(){
 let leave=null,turn=0;
 async function route(){
  const my=++turn;leave?.();leave=null;const[p,q]=now(),s=subject(p);
- if(s)root.dataset.s=p;else delete root.dataset.s;view.replaceChildren();top();scrollTo(0,0);
+ if(s&&api.me())root.dataset.s=p;else delete root.dataset.s;view.replaceChildren();top();scrollTo(0,0);
  if(!api.live)view.append(el('div',{class:'note'},el('div',{class:'in'},'معاينة للتصميم: السيرفر ما انربط للحين، فالتسجيل والشات يشتغلون على جهازك بس. أول حساب تسويه يصير أدمن.')));
  const box=el('div');let out;
- try{if(s){view.append(box);out=await content.page(box,p,q)}
+ try{if(!api.me()){view.append(box);out=account.lock(box)}else if(s){view.append(box);out=await content.page(box,p,q)}
   else if(p==='chat'){view.append(box);out=chat.page(box)}else if(p==='board'){view.append(box);out=xp.page(box)}else if(p==='pomodoro'){view.append(box);out=pomo.page(box)}
   else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
  }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}

@@ -301,3 +301,6 @@ h4{margin:0;font-size:17px}
 .bl .me{background:var(--mark);color:light-dark(#16213e,#fff);border-radius:9px 9px 0 0}.bl .me .n{color:inherit}
 .how{background:var(--fill);border-radius:14px;padding:18px clamp(16px,3vw,24px);display:grid;gap:10px;margin-top:10px}.how h2{font-size:22px}.how ul{display:grid;gap:8px}.how li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:baseline;line-height:1.6}.how li b{text-align:right}
 @media(prefers-reduced-motion:reduce){.xp{animation:none}}
+
+/* قفل الموقع لغير المسجلين */
+.lock{padding-top:clamp(28px,6vw,64px);display:grid;gap:8px}.lock h1{font-size:clamp(30px,6vw,46px);line-height:1.25}.lock p{color:var(--soft)}.lock+.page{padding-top:26px}.lock+.page h1{font-size:24px}

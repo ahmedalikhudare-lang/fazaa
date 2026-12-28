@@ -17,7 +17,7 @@ function lesson(l){
 
 export function course(it,t){
  const box=el('section',{class:'stack'+(it.visible?'':' draft')});
- fetch(it.data.src).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{(function draw(move){
+ fetch(it.data.src,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{(function draw(move){
   const c=d.chapters.find(c=>c.n===S.ch)||d.chapters[0],total=d.chapters.reduce((n,c)=>n+c.l.length,0);
   const chs=el('div',{class:'secs chaps',role:'group','aria-label':'الفصول'},d.chapters.map(x=>el('button',{class:'sec','aria-pressed':String(x===c),onclick:()=>{S.ch=x.n;store.set('fz-course',S);draw(true)}},el('b',{},'الفصل '+x.n),el('span',{},x.t))));
   box.replaceChildren(...[el('div',{},el('h2',{},it.title),el('p',{class:'muted'},`${count(total,'درس','درسين','دروس','درس')} بترتيب الكتاب. كل درس له شرح كامل من محمد الحربي، وشرح سريع من علي العنبري إذا وقتك ضيق.`)),chs,

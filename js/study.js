@@ -1,7 +1,7 @@
 // محتوى المواد الجاهز: صفحات التحديد، شرح القواعد، والتدريبات
 import{el,store,mix,say,bidi,count}from'./util.js';
 import{load,start,mini,P,N}from'./quiz.js';
-const mem=new Map();export const json=async u=>{if(!mem.has(u))mem.set(u,await fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}));return mem.get(u)};
+const mem=new Map();export const json=async u=>{if(!mem.has(u))mem.set(u,await fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}));return mem.get(u)};
 const S=Object.assign({unit:1},store.get('fz-study',{})),keep=()=>store.set('fz-study',S);
 export const fail=()=>el('p',{class:'err'},'ما قدرنا نفتح هذا القسم. حدّث الصفحة وجرب مرة ثانية.');
 
