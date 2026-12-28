@@ -15,7 +15,9 @@ export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|em
 // محتوى ثابت مع ملفات الموقع نفسه، مو في السيرفر، فما له أزرار أدمن
 const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: الاختبارات الدورية محلولة',data:{src:'data/math/dawri.json',papers:1,note:'نفس أسئلة الملخص، وكل سؤال معه حله. الأرقام ممكن تتغير في النهائي.'}},
  {id:'math-dawri-drill',kind:'drill',title:'بأرقام ثانية',data:{src:'data/math/dawri-drill.json',plain:1}},
+ {id:'math-units',kind:'quiz',title:'اختبارات الوحدات',data:{src:'data/math/units.json',all:'كل الوحدات'}},
  {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
+FIXED.push(...[['chem-quiz','اختبارات الفصول','quiz'],['chem-muqanan','أسئلة الاختبار المقنن من الكتاب','muqanan']].map(([id,title,f])=>({id,subject:'chem',kind:'quiz',title,visible:true,fixed:true,data:{src:`data/chem/${f}.json`,all:'كل الفصول'}})));
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];

@@ -44,19 +44,24 @@ export function part({s,name,title,sub,ids,key,back}){const b=P.best[key];return
  el('p',{class:'muted small'},b==null?N(ids.length):`أفضل نتيجة ${b} من ${ids.length}`),el('div',{class:'bar'},el('i',{style:`width:${(b||0)/ids.length*100}%`})),
  el('div',{class:'row'},el('button',{onclick:()=>study(s,name,ids,{key,back})},'احفظ'),el('button',{class:'main',onclick:()=>start(s,name,ids,{key,back})},'اختبرني')))}
 
+// الشامل ياخذ من كل قسم بالتساوي
+const spread=(gs,n)=>{const g=gs.map(mix),out=[];while(out.length<n&&g.some(x=>x.length))for(const x of g)if(x.length&&out.length<n)out.push(x.pop());return out};
+const whole=(it,ids,s,back)=>{const key=it.id+'|all',b=P.best[key],n=Math.min(40,ids.flat().length);return el('div',{class:'part'},el('h3',{},'الاختبار الشامل'),el('p',{class:'small'},it.data.all+'، والأسئلة تتغير كل مرة'),
+ el('p',{class:'muted small'},b==null?N(n):`أفضل نتيجة ${b} من ${n}`),el('div',{class:'bar'},el('i',{style:`width:${(b||0)/n*100}%`})),
+ el('div',{class:'row'},el('button',{class:'main',onclick:()=>start(s,'الاختبار الشامل',spread(ids,n),{key,back})},'اختبرني')))};
 export async function list(root,items,s,tools,pool=items,back='quiz'){
- let all=[];const cards=[];
+ let all=[];const cards=[],full=items.some(i=>i.data.all);
  for(const it of pool)if(!items.includes(it))await load(it).catch(()=>{});
  for(const it of items){
   let d;try{d=await load(it)}catch(e){cards.push(el('section',{class:'item'},el('h2',{},it.title),el('p',{class:'err'},'ما قدرنا نفتح هذا الاختبار. حدّث الصفحة وجرب مرة ثانية.'),tools(it)));continue}
-  const ids=d.parts.map(p=>p.q.map(q=>q.id)),one=d.parts.length===1;if(it.visible)all.push(...ids.flat());
+  const ids=d.parts.map(p=>p.q.map(q=>q.id)),one=d.parts.length===1;if(it.visible)all.push(...ids);
   cards.push(el('section',{class:'item'+(it.visible?'':' draft')},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.note||'',ids.length>1?[it.data.note?'، ':'',N(ids.flat().length)]:'')),
-   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back}))),tools(it)))}
+   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back})),it.data.all?whole(it,ids,s,back):null),tools(it)))}
  const miss=P.miss.filter(i=>Q.has(i)&&pool.some(x=>i.startsWith(x.id+'|')));
- if(!all.length)all=[...Q.keys()].filter(i=>items.some(x=>i.startsWith(x.id+'|')));
- const go40=(name,en,x)=>()=>start(s,speak(x)===EN?en:name,mix(x).slice(0,40),{back});
+ if(!all.length)all=[[...Q.keys()].filter(i=>items.some(x=>i.startsWith(x.id+'|')))];
+ const go40=(name,en,x)=>()=>start(s,speak(x.flat())===EN?en:name,x===all?spread(all,40):mix(x).slice(0,40),{back});
  root.append(el('div',{class:'row'},P.run?.s===s&&P.run.queue.length?el('button',{class:'main',onclick:()=>go(s,'run')},'كمّل اختبارك'):null,
-  el('button',{onclick:go40(back==='drill'?'تدريب شامل':'اختبار شامل','Mixed test',all)},(back==='drill'?'تدريب شامل، ':'اختبار شامل، ')+N(Math.min(40,all.length))),
+  full?null:el('button',{onclick:go40(back==='drill'?'تدريب شامل':'اختبار شامل','Mixed test',all)},(back==='drill'?'تدريب شامل، ':'اختبار شامل، ')+N(Math.min(40,all.flat().length))),
   el('button',{disabled:!miss.length,onclick:go40('مراجعة أخطائي','My mistakes',miss)},miss.length?'أخطائي، '+N(miss.length):'ما عندك أخطاء للحين')),...cards)}
 
 const strip=(n,at,cls,pick,T=AR)=>el('div',{class:'nums',role:'group','aria-label':T.nums},Array.from({length:n},(_,i)=>el('button',{class:cls(i),'aria-current':i===at?'true':null,onclick:()=>pick(i)},i+1)));
