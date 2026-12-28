@@ -7,3 +7,4 @@
 .film[open]{display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;justify-items:center}
 .film video{height:100%;max-width:100%;aspect-ratio:9/16;object-fit:contain;border-radius:14px;background:#16213e}
 .film .main{width:min(100%,420px);min-height:54px;font-size:19px;background:#ffe14d;color:#16213e}.film .main:focus-visible{outline-color:#fff}
+.ad.say{grid-template-columns:minmax(0,1fr)}
