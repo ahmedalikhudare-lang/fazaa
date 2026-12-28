@@ -16,6 +16,8 @@ export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|em
 const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: الاختبارات الدورية محلولة',data:{src:'data/math/dawri.json',papers:1,note:'نفس أسئلة الملخص، وكل سؤال معه حله. الأرقام ممكن تتغير في النهائي.'}},
  {id:'math-dawri-drill',kind:'drill',title:'بأرقام ثانية',data:{src:'data/math/dawri-drill.json',plain:1}},
  {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
+// مراجعات تيك توك، مقطع لكل مادة
+FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];
 export const forget=()=>cache=null;
 // نص بسيط: # عنوان، - نقطة، ==تحديد==
@@ -27,7 +29,7 @@ export const tools=redraw=>it=>!isAdmin()||it.fixed?null:el('div',{class:'adm'},
 const doc=t=>it=>{const z=(it.data.images||[]).map((s,i)=>({src:s,alt:`${it.title}، صفحة ${i+1}`,cap:it.data.caps?.[i]||`صفحة ${i+1}`}));return el('section',{class:'item'+(it.visible?'':' draft')},el('h2',{},it.title),it.data.body?rich(it.data.body):null,
  z.length?el('div',{class:'pages'},z.map((x,i)=>el('figure',{},el('button',{'aria-label':'كبّر '+x.cap,onclick:()=>zoom(z,i)},el('img',{src:x.src,alt:x.alt,loading:'lazy'})),it.data.caps?el('figcaption',{},el('b',{},x.cap)):null))):null,
  it.data.files?.map(f=>el('a',{class:'btn',href:f,target:'_blank',rel:'noopener',style:'justify-self:start'},'افتح ملف PDF')),t(it))};
-const video=t=>it=>{const id=ytid(it.data.url);return id?player(id,it.title,it.data.by,t(it)):el('p',{class:'err'},'رابط المقطع ما هو مضبوط: '+it.title)};
+const video=t=>it=>{const id=it.data.tk||ytid(it.data.url);return id?player(id,it.title,it.data.by,t(it)):el('p',{class:'err'},'رابط المقطع ما هو مضبوط: '+it.title)};
 
 export async function page(root,id,part){
  const s=subject(id),kinds=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS;let all;

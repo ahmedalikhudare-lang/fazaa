@@ -12,16 +12,16 @@ export function zoom(list,i=0){
  function show(n){i=n;img.src=list[i].src;img.alt=list[i].alt;no.textContent=list[i].cap||list[i].alt;prev.disabled=!i;next.disabled=i===list.length-1;const b=d.querySelector('.zi');b.scrollTop=0;b.scrollLeft=0}
  show(i);document.body.append(d);d.showModal()}
 
-// مقطع يوتيوب. إذا المكان ما يسمح بتشغيله داخله يطلع زر يفتحه في يوتيوب
+// مقطع يوتيوب أو تيك توك (رقمه كله أرقام). إذا المكان ما يسمح بتشغيله داخله يطلع زر يفتحه في موقعه
 let blocked=false;const frames=new Set();
-document.addEventListener('securitypolicyviolation',e=>{if(/^(frame|child)-src/.test(e.effectiveDirective||e.violatedDirective)&&/youtube/.test(e.blockedURI)){blocked=true;frames.forEach(f=>f())}});
+document.addEventListener('securitypolicyviolation',e=>{if(/^(frame|child)-src/.test(e.effectiveDirective||e.violatedDirective)&&/youtube|tiktok/.test(e.blockedURI)){blocked=true;frames.forEach(f=>f())}});
 // at: الثانية اللي يبدأ منها، و now: يشتغل على طول بدون صورة
 export function player(id,title,by,extra,at=0,now=false){
- const url='https://youtu.be/'+id+(at?'?t='+at:''),fr=el('div',{class:'fr'}),out=()=>{fr.replaceChildren(el('a',{class:'btn main out',href:url,target:'_blank',rel:'noopener'},'افتح المقطع في يوتيوب'))};
+ const tk=/^\d{15,}$/.test(id),where=tk?'تيك توك':'يوتيوب',url=tk?'https://www.tiktok.com/@massder1/video/'+id:'https://youtu.be/'+id+(at?'?t='+at:''),fr=el('div',{class:'fr'}),out=()=>{fr.replaceChildren(el('a',{class:'btn main out',href:url,target:'_blank',rel:'noopener'},'افتح المقطع في '+where))};
  const name=typeof title==='string'?(title?[title]:null):title;
- const run=()=>{if(blocked)return out();frames.add(out);fr.replaceChildren(el('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${at?'&start='+at:''}`,title:'مقطع الشرح',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'}))};
- if(now)run();else fr.append(el('img',{src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,alt:'',loading:'lazy',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل المقطع',onclick:run}));
- return el('article',{class:'vid'},fr,name?el('h3',{},...name):null,el('p',{class:'muted small'},by?by+'، ':'',el('a',{href:url,target:'_blank',rel:'noopener'},'افتحه في يوتيوب')),extra)}
+ const run=()=>{if(blocked)return out();frames.add(out);fr.replaceChildren(el('iframe',{src:tk?`https://www.tiktok.com/player/v1/${id}?autoplay=1&rel=0&description=0&music_info=0`:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${at?'&start='+at:''}`,title:'مقطع الشرح',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'}))};
+ if(now)run();else fr.append(tk?'':el('img',{src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,alt:'',loading:'lazy',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل المقطع',onclick:run}));
+ return el('article',{class:'vid'},fr,name?el('h3',{},...name):null,el('p',{class:'muted small'},by?by+'، ':'',el('a',{href:url,target:'_blank',rel:'noopener'},'افتحه في '+where)),extra)}
 
 const chips=(n,names,draw)=>el('div',{class:'units',role:'group','aria-label':'الوحدات'},Array.from({length:n},(_,i)=>el('button',{'aria-pressed':String(S.unit===i+1),onclick:()=>{S.unit=i+1;keep();draw()}},'الوحدة '+(i+1))));
 const uname=(u,t)=>el('p',{class:'uname'},`الوحدة ${u}: `,el('bdi',{class:'en'},t));
