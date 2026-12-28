@@ -1,7 +1,7 @@
 // الاختبارات: تلميح، ماني عارف، ليش، حفظ محلول، أرقام للتنقل، والغلط يرجع آخر الاختبار
 import{el,store,mix,count,say,ltr}from'./util.js';
 import{api}from'./api.js';
-import{gain}from'./xp.js';
+import{gain,miss}from'./xp.js';
 // كلام شاشة الاختبار. مادة الإنجليزي كلها بالإنجليزي، والباقي بالعربي
 const AR={tf:['صح','خطأ'],exit:'خروج',of:(a,b)=>`${a} من ${b}`,qof:(a,b)=>`سؤال ${a} من ${b}`,nums:'أرقام الأسئلة',mark:'محدد في الكتاب',why:'ليش؟ ',mem:'احفظ: ',tfq:'صح أو خطأ: ',
  hint:'تلميح',dunno:'ماني عارف',next:'السؤال التالي',prev:'السابق',res:'شوف نتيجتك',yes:'صح عليك',none:'ولا يهمك، هذا جوابه.',no:'غلط، شوف ليش.',none2:'ولا يهمك، هذا جوابه. بيرجع لك آخر الاختبار.',no2:'غلط، وبيرجع لك آخر الاختبار.',done:'جاوبت هذا السؤال.',
@@ -92,7 +92,7 @@ export function mini(ids,key){
  function ask(){const id=ids[k],q=Q.get(id),opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
   const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),dunno=el('button',{class:'dunno',onclick:()=>done(null)},T.dunno),pair=el('div',{class:'pair'},hint,dunno),
    next=el('button',{class:'main',hidden:true,onclick:()=>{k++;k<ids.length?ask():end();box.scrollIntoView({block:'nearest'})}},k===ids.length-1?T.res:T.next);
-  function done(t){const yes=t===right(q),xp=yes?gain(id):0;if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
+  function done(t){const yes=t===right(q),xp=yes?gain(id):(miss(id),0);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
   for(const b of opts.children)b.onclick=()=>done(b._t);
   box.replaceChildren(...[el('p',{class:'muted small'},T.qof(k+1,ids.length)),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
  function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},T.of(ok,ids.length)),el('p',{},ok===ids.length?T.full:T.saved),el('button',{onclick:()=>{k=ok=0;ask()}},T.redo))}
@@ -114,7 +114,7 @@ export async function run(root,items,s){
   let fresh=!done;
   // «التالي» قبل ما يجاوب: السؤال ينتظر دوره ولا يضيع
   function step(){if(fresh&&r.queue[0]===id&&r.queue.length>1){r.queue.push(r.queue.shift());const a=r.queue.filter(i=>!bad(i)),z=r.queue.filter(bad);r.queue=[...a,...z]}ask()}
-  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id):0;r.xp=(r.xp||0)+xp;
+  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id):(miss(id),0);r.xp=(r.xp||0)+xp;
    if(yes){r.queue=r.queue.filter(i=>i!==id);if(!bad(id)){r.ok.push(id);known(q,true)}P.miss=P.miss.filter(i=>i!==id||bad(id))}
    else{if(!bad(id))r.bad.push(id);note(id,false);r.queue=[...r.queue.filter(i=>i!==id),id]}
    save();show(t,yes?T.yes:t===null?T.none2:T.no2,yes,xp);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}

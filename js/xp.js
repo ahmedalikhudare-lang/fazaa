@@ -11,6 +11,8 @@ export const pts=n=>n.toLocaleString('en-US')+' XP';
 let due=0;const later=(ms=800)=>{const t=Date.now()+ms;if(tm&&due<=t)return;clearTimeout(tm);due=t;tm=setTimeout(()=>{tm=0;send()},ms)};
 // يرجع كم نقطة كسب. نفس السؤال ما ينحسب مرتين في اليوم
 export function gain(id){fresh();if(S.seen.includes(id))return 0;S.seen.push(id);S.q.push(id);S.today+=ONE;S.total+=ONE;keep();later();return ONE}
+// اللي غلط أو قال «ماني عارف» شاف الجواب، فالسؤال ما عليه نقاط لين بكرة
+export function miss(id){fresh();if(!S.seen.includes(id)){S.seen.push(id);keep()}}
 export function focus(min){if(min<20)return;fresh();S.f=true;S.today+=FOCUS;S.total+=FOCUS;keep();later(200)}
 // المقطع ينحسب مرة وحدة. ما نزيد النقاط هنا، ننتظر السيرفر يأكدها
 export const watched=id=>S.vin.includes(id)?'in':S.v.includes(id)?'wait':'';
@@ -35,7 +37,7 @@ const row=(x,max)=>el('li',{class:x.me?'me':null},el('b',{class:'n'},x.n),el('sp
 // أول ثلاثة واقفين على كتب: كل ما زاد ترتيبه زادت الكتب تحته
 const COVER=['#1b55e2','#0c7a48','#6a32c9','#c8440c'];
 const pod=(x,i)=>el('li',{class:'p'+(i+1)+(x.me?' me':'')},el('b',{class:'nm'},x.name),el('span',{class:'pt',dir:'ltr'},pts(x.pts)),el('div',{class:'st','aria-hidden':'true'},Array.from({length:4-i},(_,k)=>el('i',{style:`background:${COVER[(k+i)%4]};margin-inline:${[0,7,3,9][k]}px ${[6,0,8,2][k]}px`}))),el('b',{class:'pl'},['الأول','الثاني','الثالث'][i]));
-const how=()=>el('section',{class:'how'},el('h2',{},'قاعدة النقاط'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح، في أي مادة. ونفس السؤال ينحسب مرة وحدة في اليوم.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),VIDS?el('li',{},el('b',{dir:'ltr'},WATCH+' XP'),'لكل مقطع شرح تشوفه كامل، مرة وحدة لكل مقطع.'):null,el('li',{},el('b',{dir:'ltr'},'3,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
+const how=()=>el('section',{class:'how'},el('h2',{},'قاعدة النقاط'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح من أول مرة، في أي مادة. ونفس السؤال ينحسب مرة وحدة في اليوم، واللي تغلط فيه ما عليه نقاط لين بكرة.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),VIDS?el('li',{},el('b',{dir:'ltr'},WATCH+' XP'),'لكل مقطع شرح تشوفه كامل، مرة وحدة لكل مقطع.'):null,el('li',{},el('b',{dir:'ltr'},'3,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
 export async function page(root){
  const me=api.me(),box=el('div',{class:'in slim page stack bd'},el('h1',{},'المتصدرين'));root.append(box);
  if(!me){box.append(el('p',{},S.total?`جمعت ${pts(S.total).replace(' XP','')} نقطة على هذا الجهاز. سجّل وتدخل حسابك، وتنافس دفعتك.`:'سجّل وابدأ حل، وكل سؤال صح يرفعك في الترتيب.'),el('div',{class:'row'},el('a',{class:'btn main',href:'#account-new'},'أنشئ حسابك'),el('a',{class:'btn',href:'#account'},'عندي حساب')),how());return}

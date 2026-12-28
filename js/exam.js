@@ -2,7 +2,7 @@
 // وقسم المفردات والمفاهيم: وصّل، خيارات، صح أو خطأ، وقائمة للحفظ
 import{el,store,mix,count,mmss}from'./util.js';
 import*as quiz from'./quiz.js';
-import{gain}from'./xp.js';
+import{gain,miss}from'./xp.js';
 import{json,zoom}from'./study.js';
 const{P,save,load,start,study,head,go,N}=quiz;
 const S=Object.assign({ch:1,pages:[],sec:45},store.get('fz-exam',{})),keep=()=>store.set('fz-exam',S);
@@ -112,7 +112,7 @@ export function pairs(root,s){
    function tap(n){if(!sel||sel._f===n._f){sel?.setAttribute('aria-pressed','false');sel=sel===n?null:n;sel?.setAttribute('aria-pressed','true');return}
     const x=sel,w=(n._f==='w'?n:x)._w;sel=null;x.setAttribute('aria-pressed','false');
     if(x._w===n._w){[x,n].forEach(z=>{z.className='ok';z.disabled=true});left--;done++;if(!wrong.has(w.key))xp+=gain(w.key);P.know[w.key]=wrong.has(w.key)?0:(P.know[w.key]||0)+1;save();live.textContent='صح: '+w.w;meter.style.width=done/words.length*100+'%';if(!left)tm=setTimeout(()=>{k++;k<R.length?round():end()},650)}
-    else{[x,n].forEach(z=>z.classList.add('bad'));wrong.set(w.key,w);live.textContent='لا، جرب معنى ثاني.';setTimeout(()=>[x,n].forEach(z=>z.classList.remove('bad')),520)}}
+    else{[x,n].forEach(z=>z.classList.add('bad'));wrong.set(w.key,w);miss(w.key);live.textContent='لا، جرب معنى ثاني.';setTimeout(()=>[x,n].forEach(z=>z.classList.remove('bad')),520)}}
    box.replaceChildren(head(s,'وصّل: '+M.name,`${k+1} من ${R.length}`,'drill'),el('div',{class:'bar'},meter),el('div',{class:'match defs'},a,b),live);scrollTo(0,0)}
   function end(){if(!alive)return;const bad=[...wrong.values()],time=mmss(Date.now()-t0);
    box.replaceChildren(...[el('p',{class:'muted'},'وصّل: '+M.name),el('h1',{class:'score'},`${words.length-bad.length} من ${words.length}`),el('p',{},bad.length?`صح من أول مرة، وخلصتها في ${time}. أعد اللي غلطت فيها وبتثبت.`:`كلها صح من أول مرة، في ${time}.`),quiz.won(xp),
