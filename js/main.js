@@ -11,6 +11,7 @@ import*as content from'./content.js';
 import{hello,greet}from'./hello.js';
 import*as xp from'./xp.js';
 import{jadwal}from'./jadwal.js';
+import{ads}from'./ads.js';
 const root=document.documentElement,view=$('#view');
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 const now=()=>location.hash.slice(1).split('-');
@@ -29,7 +30,7 @@ function home(){
   fill=(on,off)=>shelf.replaceChildren(...[el('div',{class:'books'},on.map(book)),off.length?el('p',{class:'soon'},'تنزل قريب: '+off.map(s=>s.long).join('، ')):null].filter(Boolean)),clock=el('p',{class:'clock'}),crowd=el('p',{class:'crowd'},'…'),crowdt=el('p',{},'مسجلين في الموقع');
  view.append(el('section',{class:'hero'},el('div',{class:'in'},el('div',{class:'txt'},el('h1',{},'الاختبارات قربت، ذاكر من المحدد'),el('p',{},'تحديدات الأستاذ، واختبارات تعلمك ليش الجواب صح، وشروحات مختارة. اختر دفترك وابدأ.')),
    shelf)),
-  el('div',{class:'in'},jad,el('div',{class:'desk'},el('section',{class:'panel rank'},el('h2',{},'المتصدرين'),score,rank,el('a',{class:'btn main',href:me?'#board':'#account-new'},me?'شوف الترتيب':'سجّل ونافس دفعتك')),el('section',{class:'panel'},el('h2',{},'ذاكر بالبومودورو'),clock,el('p',{},'ركز 25 دقيقة وارتاح 5. الوقت يمشي معك وأنت تتنقل في الموقع.'),el('a',{class:'btn main',href:'#pomodoro'},'افتح المؤقت')),
+  el('div',{class:'in'},ads(),jad,el('div',{class:'desk'},el('section',{class:'panel rank'},el('h2',{},'المتصدرين'),score,rank,el('a',{class:'btn main',href:me?'#board':'#account-new'},me?'شوف الترتيب':'سجّل ونافس دفعتك')),el('section',{class:'panel'},el('h2',{},'ذاكر بالبومودورو'),clock,el('p',{},'ركز 25 دقيقة وارتاح 5. الوقت يمشي معك وأنت تتنقل في الموقع.'),el('a',{class:'btn main',href:'#pomodoro'},'افتح المؤقت')),
     el('section',{class:'panel'},el('h2',{},'شات الدفعة'),crowd,crowdt,el('p',{},'اسأل وساعد غيرك. كتابة بس، والمراقب يمنع السب.'),el('a',{class:'btn main',href:me?'#chat':'#account-new'},me?'ادخل الشات':'أنشئ حسابك')))));
  content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible);jad.open(id=>has({id}));const on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
  api.members().then(n=>{crowd.textContent=n;crowdt.textContent=n===0?'كن أول واحد يسجل':n===1?'مسجل في الموقع':n===2?'مسجلين في الموقع':n<11?'مسجلين في الموقع':'مسجل في الموقع'}).catch(()=>{crowd.hidden=crowdt.hidden=true});
@@ -46,7 +47,7 @@ async function route(){
   else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
  }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}
  if(my!==turn){typeof out==='function'&&out();return}leave=typeof out==='function'?out:null}
-$('#foot').append(el('div',{class:'in'},el('p',{},'لا تنسونا من دعواتكم.'),el('button',{onclick:hello},'كلمة من أحمد'),el('p',{class:'small'},'الخط: ثمانية')));
+$('#foot').append(el('div',{class:'in'},el('p',{},'لا تنسونا من دعواتكم.'),el('button',{onclick:()=>hello()},'كلمة من أحمد'),el('p',{class:'small'},'الخط: ثمانية')));
 $('[data-skip]').onclick=e=>{e.preventDefault();view.focus()};
-addEventListener('hashchange',route);api.onme(()=>{content.forget();route()});
+addEventListener('hashchange',route);api.onme(()=>{content.forget();route();greet()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',top);route();greet();

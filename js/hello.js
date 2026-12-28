@@ -1,7 +1,9 @@
-// كلمة أحمد أول ما يدخل الزائر. ما تروح إلا إذا ضغط «تمام، موافق»، وتنقرأ مرة ثانية من آخر الصفحة
+// كلمة أحمد بعد إنشاء الحساب، وبعد الموافقة يطلع فيديو الموقع. ما تروح إلا إذا ضغط «تمام، موافق»، وتنقرأ مرة ثانية من آخر الصفحة
 import{el,store}from'./util.js';
-export function hello(){
- const ok=el('button',{class:'main',onclick:()=>{store.set('fz-hi',1);d.close()}},'تمام، موافق');
+import{api}from'./api.js';
+import{film}from'./ads.js';
+export function hello(next){
+ const ok=el('button',{class:'main',onclick:()=>{store.set('fz-hi',1);d.close();next?.()}},'تمام، موافق');
  const d=el('dialog',{class:'hello','aria-labelledby':'hi-t',onclose:()=>d.remove(),oncancel:e=>{if(!store.get('fz-hi'))e.preventDefault()}},
   el('h2',{id:'hi-t'},'يا هلا فيك'),
   el('div',{class:'say'},
@@ -11,4 +13,4 @@ export function hello(){
    el('p',{},'الله يوفقكم ويسهل عليكم.')),
   el('p',{class:'sign'},'أخوكم',el('b',{},'أحمد خضري')),ok);
  document.body.append(d);d.showModal();ok.focus({preventScroll:true});d.scrollTop=0}
-export const greet=()=>{if(!store.get('fz-hi'))hello()};
+export const greet=()=>{if(api.me()&&!store.get('fz-hi')&&!document.querySelector('dialog.hello'))hello(film)};

@@ -17,7 +17,7 @@ export function page(root,mode){
   const fail=(w,f)=>{err.textContent=WHY[w]||WHY.server;err.hidden=false;f?.focus()};
   const submit=async e=>{e.preventDefault();err.hidden=true;const p=phone(pi.value),n=name.value.replace(/\s+/g,' ').trim();
    if(isNew&&(n.length<2||n.length>30))return fail('name',name);if(!p)return fail('phone',pi);if(si.value.length<6)return fail('password',si);
-   btn.disabled=true;btn.textContent='لحظة';
+   btn.disabled=true;btn.textContent='لحظة';if(isNew)store.del('fz-hi'); // الحساب الجديد يشوف الكلمة والفيديو
    let r;try{r=await(isNew?api.register({name:n,phone:p,password:si.value}):api.login({phone:p,password:si.value}))}catch(x){r={ok:false,why:'server'}}
    btn.disabled=false;btn.textContent=isNew?'أنشئ الحساب':'ادخل';
    if(!r.ok)return fail(r.why);store.set('fz-had',1);toast('هلا '+api.me().name);if(location.hash.startsWith('#account'))location.hash='#home'};
