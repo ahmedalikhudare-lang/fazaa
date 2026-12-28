@@ -10,6 +10,7 @@ import*as admin from'./admin.js';
 import*as content from'./content.js';
 import{hello,greet}from'./hello.js';
 import*as xp from'./xp.js';
+import{jadwal}from'./jadwal.js';
 const root=document.documentElement,view=$('#view');
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 const now=()=>location.hash.slice(1).split('-');
@@ -24,13 +25,13 @@ function pill(){if(!runLink)return;runLink.classList.toggle('run',pomo.S.on);run
 pomo.watch(pill);
 
 function home(){
- const me=api.me(),score=el('p',{class:'crowd',dir:'ltr'}),rank=el('p',{},'كل سؤال تجاوبه صح بـ 10 نقاط. اجمع نقاط واطلع الأول.'),shelf=el('div',{class:'shelf'}),book=s=>el('a',{class:'book',href:'#'+s.id,'data-s':s.id,'aria-label':s.long},el('span',{class:'cover',html:s.art()},el('span',{class:'tag'},el('b',{},s.name),el('span',{},'الاسم',el('i',{},me?me.name:''))))),
+ const me=api.me(),jad=jadwal(),score=el('p',{class:'crowd',dir:'ltr'}),rank=el('p',{},'كل سؤال تجاوبه صح بـ 10 نقاط. اجمع نقاط واطلع الأول.'),shelf=el('div',{class:'shelf'}),book=s=>el('a',{class:'book',href:'#'+s.id,'data-s':s.id,'aria-label':s.long},el('span',{class:'cover',html:s.art()},el('span',{class:'tag'},el('b',{},s.name),el('span',{},'الاسم',el('i',{},me?me.name:''))))),
   fill=(on,off)=>shelf.replaceChildren(...[el('div',{class:'books'},on.map(book)),off.length?el('p',{class:'soon'},'تنزل قريب: '+off.map(s=>s.long).join('، ')):null].filter(Boolean)),clock=el('p',{class:'clock'}),crowd=el('p',{class:'crowd'},'…'),crowdt=el('p',{},'مسجلين في الموقع');
  view.append(el('section',{class:'hero'},el('div',{class:'in'},el('div',{class:'txt'},el('h1',{},'الاختبارات قربت، ذاكر من المحدد'),el('p',{},'تحديدات الأستاذ، واختبارات تعلمك ليش الجواب صح، وشروحات مختارة. اختر دفترك وابدأ.')),
    shelf)),
-  el('div',{class:'in'},el('div',{class:'desk'},el('section',{class:'panel rank'},el('h2',{},'المتصدرين'),score,rank,el('a',{class:'btn main',href:me?'#board':'#account-new'},me?'شوف الترتيب':'سجّل ونافس دفعتك')),el('section',{class:'panel'},el('h2',{},'ذاكر بالبومودورو'),clock,el('p',{},'ركز 25 دقيقة وارتاح 5. الوقت يمشي معك وأنت تتنقل في الموقع.'),el('a',{class:'btn main',href:'#pomodoro'},'افتح المؤقت')),
+  el('div',{class:'in'},jad,el('div',{class:'desk'},el('section',{class:'panel rank'},el('h2',{},'المتصدرين'),score,rank,el('a',{class:'btn main',href:me?'#board':'#account-new'},me?'شوف الترتيب':'سجّل ونافس دفعتك')),el('section',{class:'panel'},el('h2',{},'ذاكر بالبومودورو'),clock,el('p',{},'ركز 25 دقيقة وارتاح 5. الوقت يمشي معك وأنت تتنقل في الموقع.'),el('a',{class:'btn main',href:'#pomodoro'},'افتح المؤقت')),
     el('section',{class:'panel'},el('h2',{},'شات الدفعة'),crowd,crowdt,el('p',{},'اسأل وساعد غيرك. كتابة بس، والمراقب يمنع السب.'),el('a',{class:'btn main',href:me?'#chat':'#account-new'},me?'ادخل الشات':'أنشئ حسابك')))));
- content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible),on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
+ content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible);jad.open(id=>has({id}));const on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
  api.members().then(n=>{crowd.textContent=n;crowdt.textContent=n===0?'كن أول واحد يسجل':n===1?'مسجل في الموقع':n===2?'مسجلين في الموقع':n<11?'مسجلين في الموقع':'مسجل في الموقع'}).catch(()=>{crowd.hidden=crowdt.hidden=true});
  const off=xp.watch(s=>{score.textContent=xp.pts(s.total);score.hidden=!s.total}),stop=pomo.watch(()=>{digits(clock,mmss(pomo.left()));clock.style.setProperty('--done',pomo.progress()+'%')});return()=>{off();stop()}}
 
