@@ -304,3 +304,6 @@ h4{margin:0;font-size:17px}
 
 /* قفل الموقع لغير المسجلين */
 .lock{padding-top:clamp(28px,6vw,64px);display:grid;gap:8px}.lock h1{font-size:clamp(30px,6vw,46px);line-height:1.25}.lock p{color:var(--soft)}.lock+.page{padding-top:26px}.lock+.page h1{font-size:24px}
+
+/* مقاطع الموقع */
+.clip{max-width:860px;width:100%}.vids:has(>.clip:only-child){grid-template-columns:minmax(0,1fr)}.clip .fr{background:#000}.clip video{object-fit:contain}.vp{font-weight:700;margin:0}

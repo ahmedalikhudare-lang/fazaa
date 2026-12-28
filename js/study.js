@@ -1,6 +1,7 @@
 // محتوى المواد الجاهز: صفحات التحديد، شرح القواعد، والتدريبات
 import{el,store,mix,say,bidi,count}from'./util.js';
 import{load,start,mini,P,N}from'./quiz.js';
+import{watch as onxp,watched,clip as earned,WATCH,VIDS}from'./xp.js';
 const mem=new Map();export const json=async u=>{if(!mem.has(u))mem.set(u,await fetch(u,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}));return mem.get(u)};
 const S=Object.assign({unit:1},store.get('fz-study',{})),keep=()=>store.set('fz-study',S);
 export const fail=()=>el('p',{class:'err'},'ما قدرنا نفتح هذا القسم. حدّث الصفحة وجرب مرة ثانية.');
@@ -12,16 +13,27 @@ export function zoom(list,i=0){
  function show(n){i=n;img.src=list[i].src;img.alt=list[i].alt;no.textContent=list[i].cap||list[i].alt;prev.disabled=!i;next.disabled=i===list.length-1;const b=d.querySelector('.zi');b.scrollTop=0;b.scrollLeft=0}
  show(i);document.body.append(d);d.showModal()}
 
-// مقطع يوتيوب أو تيك توك (رقمه كله أرقام). إذا المكان ما يسمح بتشغيله داخله يطلع زر يفتحه في موقعه
+// مقطع يوتيوب. إذا المكان ما يسمح بتشغيله داخله يطلع زر يفتحه في يوتيوب
 let blocked=false;const frames=new Set();
-document.addEventListener('securitypolicyviolation',e=>{if(/^(frame|child)-src/.test(e.effectiveDirective||e.violatedDirective)&&/youtube|tiktok/.test(e.blockedURI)){blocked=true;frames.forEach(f=>f())}});
+document.addEventListener('securitypolicyviolation',e=>{if(/^(frame|child)-src/.test(e.effectiveDirective||e.violatedDirective)&&/youtube/.test(e.blockedURI)){blocked=true;frames.forEach(f=>f())}});
 // at: الثانية اللي يبدأ منها، و now: يشتغل على طول بدون صورة
 export function player(id,title,by,extra,at=0,now=false){
- const tk=/^\d{15,}$/.test(id),where=tk?'تيك توك':'يوتيوب',url=tk?'https://www.tiktok.com/@massder1/video/'+id:'https://youtu.be/'+id+(at?'?t='+at:''),fr=el('div',{class:'fr'}),out=()=>{fr.replaceChildren(el('a',{class:'btn main out',href:url,target:'_blank',rel:'noopener'},'افتح المقطع في '+where))};
+ const url='https://youtu.be/'+id+(at?'?t='+at:''),fr=el('div',{class:'fr'}),out=()=>{fr.replaceChildren(el('a',{class:'btn main out',href:url,target:'_blank',rel:'noopener'},'افتح المقطع في يوتيوب'))};
  const name=typeof title==='string'?(title?[title]:null):title;
- const run=()=>{if(blocked)return out();frames.add(out);fr.replaceChildren(el('iframe',{src:tk?`https://www.tiktok.com/player/v1/${id}?autoplay=1&rel=0&description=0&music_info=0`:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${at?'&start='+at:''}`,title:'مقطع الشرح',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'}))};
- if(now)run();else fr.append(tk?'':el('img',{src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,alt:'',loading:'lazy',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل المقطع',onclick:run}));
- return el('article',{class:'vid'},fr,name?el('h3',{},...name):null,el('p',{class:'muted small'},by?by+'، ':'',el('a',{href:url,target:'_blank',rel:'noopener'},'افتحه في '+where)),extra)}
+ const run=()=>{if(blocked)return out();frames.add(out);fr.replaceChildren(el('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${at?'&start='+at:''}`,title:'مقطع الشرح',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'}))};
+ if(now)run();else fr.append(el('img',{src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,alt:'',loading:'lazy',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل المقطع',onclick:run}));
+ return el('article',{class:'vid'},fr,name?el('h3',{},...name):null,el('p',{class:'muted small'},by?by+'، ':'',el('a',{href:url,target:'_blank',rel:'noopener'},'افتحه في يوتيوب')),extra)}
+
+// مقطع من ملفات الموقع. نسجل الأجزاء اللي انشافت فعلًا (كل 5 ثواني)، والتقديم ما ينحسب
+export function clip(id,tk,title,by){
+ const url='https://www.tiktok.com/@massder1/video/'+tk,K='fz-vid',all=()=>store.get(K,{}),fr=el('div',{class:'fr'}),msg=el('p',{class:'vp small'});
+ const v=el('video',{src:`data/vid/${id}.mp4`,poster:`data/vid/${id}.webp`,controls:true,playsinline:'',preload:'none','aria-label':title},el('track',{kind:'captions',src:`data/vid/${id}.vtt`,srclang:'ar',label:'العربية'}));
+ let got=new Set(all()[id]||[]),last=-1;
+ const say=()=>{const s=watched(id);msg.replaceChildren(s?'خلصت المقطع. ':'',s==='in'?el('b',{},`انحسبت لك ${WATCH} نقطة`):s?'نقاطك بتنحسب أول ما يوصل النت.':`شوف المقطع كامل وتاخذ ${WATCH} نقطة.`)};
+ const see=()=>{const n=Math.floor(v.currentTime/5);if(v.seeking||n===last||!v.duration)return;last=n;if(got.has(n))return;got.add(n);store.set(K,{...all(),[id]:[...got]});if(got.size>=Math.floor(v.duration/5)*.9)earned(id)};
+ v.addEventListener('timeupdate',see);v.addEventListener('error',()=>fr.replaceChildren(el('iframe',{src:`https://www.tiktok.com/player/v1/${tk}?rel=0&description=0`,title,allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true})));
+ fr.append(v);if(VIDS){const off=onxp(()=>{if(!msg.isConnected&&msg.dataset.on)return off();if(msg.isConnected)msg.dataset.on=1;say()})}
+ return el('article',{class:'vid clip'},fr,el('h3',{},title),el('p',{class:'muted small'},by+'، ',el('a',{href:url,target:'_blank',rel:'noopener'},'المقطع في تيك توك')),VIDS?msg:null)}
 
 const chips=(n,names,draw)=>el('div',{class:'units',role:'group','aria-label':'الوحدات'},Array.from({length:n},(_,i)=>el('button',{'aria-pressed':String(S.unit===i+1),onclick:()=>{S.unit=i+1;keep();draw()}},'الوحدة '+(i+1))));
 const uname=(u,t)=>el('p',{class:'uname'},`الوحدة ${u}: `,el('bdi',{class:'en'},t));

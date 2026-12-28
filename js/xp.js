@@ -1,8 +1,8 @@
 // نقاط XP: كل سؤال صح بـ 10 مرة في اليوم، وجلسة التركيز بـ 30. الحساب الأخير عند السيرفر
 import{el,store,count}from'./util.js';
 import{api}from'./api.js';
-export const ONE=10,FOCUS=30;
-const K='fz-xp',day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),blank=()=>({who:null,day:day(),seen:[],q:[],f:false,today:0,total:0});
+export const ONE=10,FOCUS=30,WATCH=15,VIDS=false;
+const K='fz-xp',day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),blank=()=>({who:null,day:day(),seen:[],q:[],f:false,v:[],vin:[],today:0,total:0});
 let S=Object.assign(blank(),store.get(K,{})),busy=false,tm;
 const subs=new Set(),keep=()=>{store.set(K,S);subs.forEach(f=>f(S))},fresh=()=>{if(S.day!==day()){S.day=day();S.seen=[];S.today=0}};
 export const watch=f=>{subs.add(f);f(S);return()=>subs.delete(f)};
@@ -11,9 +11,13 @@ const later=(ms=2500)=>{clearTimeout(tm);tm=setTimeout(send,ms)};
 // يرجع كم نقطة كسب. نفس السؤال ما ينحسب مرتين في اليوم
 export function gain(id){fresh();if(S.seen.includes(id))return 0;S.seen.push(id);S.q.push(id);S.today+=ONE;S.total+=ONE;keep();later();return ONE}
 export function focus(min){if(min<20)return;fresh();S.f=true;S.today+=FOCUS;S.total+=FOCUS;keep();later(200)}
+// المقطع ينحسب مرة وحدة. ما نزيد النقاط هنا، ننتظر السيرفر يأكدها
+export const watched=id=>S.vin.includes(id)?'in':S.v.includes(id)?'wait':'';
+export function clip(id){if(watched(id))return;S.v.push(id);keep();later(200)}
+async function clips(){if(!VIDS||!S.v.length)return;const a=[...S.v],r=await api.watch(a);if(r.ok){S.v=S.v.filter(x=>!a.includes(x));S.vin=[...new Set([...S.vin,...a])]}}
 export async function send(sync){
- if(!api.me()||busy||!sync&&!S.q.length&&!S.f)return;busy=true;const a=S.q.slice(0,100),f=S.f;
- try{const r=await api.earn(a,f);if(r.ok){S.q=S.q.slice(a.length);if(f)S.f=false;const wait=S.q.length*ONE;S.today=r.today+wait;S.total=r.total+wait;keep();if(S.q.length)later()}}
+ if(!api.me()||busy||!sync&&!S.q.length&&!S.f&&!(VIDS&&S.v.length))return;busy=true;const a=S.q.slice(0,100),f=S.f;
+ try{await clips().catch(()=>{});const r=await api.earn(a,f);if(r.ok){S.q=S.q.slice(a.length);if(f)S.f=false;const wait=S.q.length*ONE;S.today=r.today+wait;S.total=r.total+wait;keep();if(S.q.length)later()}}
  catch(e){later(3e4)}finally{busy=false}}
 // اللي حل قبل ما يسجل، نقاطه تدخل حسابه. ولو دخل حساب ثاني يبدأ من نقاط ذاك الحساب
 function who(){const me=api.me();if(!me){if(S.who){S=blank();keep()}return}
