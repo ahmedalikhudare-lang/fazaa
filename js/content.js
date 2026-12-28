@@ -8,17 +8,21 @@ import{spec,lessons,drills,player,zoom}from'./study.js';
 import*as exam from'./exam.js';
 import{notes,chapters}from'./notes.js';
 import{sheet}from'./sheet.js';
-import{solved}from'./solved.js';
+import{solved,papers}from'./solved.js';
 import{marks}from'./marks.js';
 import{problems}from'./prob.js';
 export const ytid=u=>(String(u).match(/(?:youtu\.be\/|[?&]v=|\/(?:shorts|live|embed)\/)([\w-]{11})(?![\w-])/)||[])[1]||null;
-let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=await api.items();
+// محتوى ثابت مع ملفات الموقع نفسه، مو في السيرفر، فما له أزرار أدمن
+const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: الاختبارات الدورية محلولة',data:{src:'data/math/dawri.json',papers:1,note:'نفس أسئلة الملخص، وكل سؤال معه حله. الأرقام ممكن تتغير في النهائي.'}},
+ {id:'math-dawri-drill',kind:'drill',title:'بأرقام ثانية',data:{src:'data/math/dawri-drill.json',plain:1}},
+ {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
+let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];
 export const forget=()=>cache=null;
 // نص بسيط: # عنوان، - نقطة، ==تحديد==
 export function rich(t){const inline=s=>s.split(/(==.+?==)/).map(x=>/^==.+==$/.test(x)?el('mark',{},x.slice(2,-2)):x);
  return el('div',{class:'body'},String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>l[0]==='#'?el('h3',{},inline(l.replace(/^#+\s*/,''))):l[0]==='-'?el('p',{},'• ',inline(l.replace(/^-\s*/,''))):el('p',{},inline(l))))}
 export function sure(label,f){let on=false,t;const b=el('button',{type:'button',onclick:async()=>{if(!on){on=true;b.textContent='متأكد؟ اضغط مرة ثانية';t=setTimeout(()=>{on=false;b.textContent=label},3500);return}clearTimeout(t);b.disabled=true;try{await f()}catch(e){toast('ما ضبطت. جرب مرة ثانية.');b.disabled=false}}},label);return b}
-export const tools=redraw=>it=>!isAdmin()?null:el('div',{class:'adm'},el('b',{},it.visible?'منشور للكل':'مسودة، ما يشوفها إلا أنت'),
+export const tools=redraw=>it=>!isAdmin()||it.fixed?null:el('div',{class:'adm'},el('b',{},it.visible?'منشور للكل':'مسودة، ما يشوفها إلا أنت'),
  el('button',{class:it.visible?'':'main',onclick:async e=>{e.target.disabled=true;try{await api.editItem(it.id,{visible:!it.visible});forget();toast(it.visible?'انخفى عن الطلاب.':'انتشر للكل.')}catch(x){toast('ما ضبطت. جرب مرة ثانية.')}redraw()}},it.visible?'أخفِه':'انشر'),sure('احذف',async()=>{await api.dropItem(it.id);forget();toast('انحذف.');redraw()}));
 const doc=t=>it=>{const z=(it.data.images||[]).map((s,i)=>({src:s,alt:`${it.title}، صفحة ${i+1}`,cap:it.data.caps?.[i]||`صفحة ${i+1}`}));return el('section',{class:'item'+(it.visible?'':' draft')},el('h2',{},it.title),it.data.body?rich(it.data.body):null,
  z.length?el('div',{class:'pages'},z.map((x,i)=>el('figure',{},el('button',{'aria-label':'كبّر '+x.cap,onclick:()=>zoom(z,i)},el('img',{src:x.src,alt:x.alt,loading:'lazy'})),it.data.caps?el('figcaption',{},el('b',{},x.cap)):null))):null,
@@ -42,5 +46,5 @@ export async function page(root,id,part){
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
   if(k.id==='drill')return box.append(...mine.map(i=>i.data.prob?problems(i,t):i.data.book?exam.words(i,t,id):drills(i,t,id)));
   if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
-  box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.solved?solved:i.data.marks?marks:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
+  box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.papers?papers:i.data.solved?solved:i.data.marks?marks:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
  await draw()}

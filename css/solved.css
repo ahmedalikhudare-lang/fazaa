@@ -50,3 +50,15 @@
 .why .sol{margin-top:4px}.why .sol li+li{border-color:light-dark(#0002,#fff3)}.why .sol .n{color:inherit}.why .sol .z .m .mx{background:none;padding:0;font-weight:700}
 @media(max-width:560px){.sol li{grid-template-columns:minmax(0,1fr);padding:7px 0;min-height:0}.sol .n{font-size:14.5px;text-align:left}.sol .z .n{margin-top:2px}}
 @media(max-width:350px){.sol .m{font-size:15.5px}}
+
+/* المصفوفات ورسوم الأسئلة وخيارات الورقة */
+.mx .mt{display:inline-grid;grid-template-columns:repeat(var(--n),auto);gap:.1em .75em;vertical-align:middle;text-align:center;align-items:center;padding:.12em .4em;margin-inline:.18em;position:relative;line-height:1.35}
+.mx .mt::before,.mx .mt::after{content:"";position:absolute;inset-block:0;width:.24em;border:.09em solid currentColor}
+.mx .mt::before{left:0;border-right:0}.mx .mt::after{right:0;border-left:0}
+.mx .dt::before,.mx .dt::after{border-block:0}
+.mx .mt .mx{font-size:1em}.mx .fr .mt{font-size:.8em}
+.qg{display:block;margin-top:12px;color:var(--ink)}.qg .gr{margin-inline:0;font-weight:400}
+.qo{display:grid;gap:4px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));margin-top:8px}.qo.w{grid-template-columns:minmax(0,1fr)}.qo>span{display:flex;gap:8px;align-items:center}.qo b{color:var(--soft);font-size:15px}
+.u4ps.one{gap:34px;grid-template-columns:minmax(0,1fr)}.u4ps.one .u4p{border-top:1.5px solid var(--line);padding-top:18px}.u4q>span:last-child{flex:1;min-width:0}
+.u4ps.one .m,.quiz .mx{max-width:100%;overflow-x:auto}
+.mx.nb{white-space:nowrap;display:inline-block}

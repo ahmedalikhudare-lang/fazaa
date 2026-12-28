@@ -22,3 +22,18 @@ export function solved(it,t){
     el('div',{class:'row end'},el('a',{class:'btn main',href:`#${it.subject}-drill`},'تدرّب على الدرس'),d.l[S.l+1]?el('button',{onclick:go(S.l+1)},'الدرس التالي: '+d.l[S.l+1].t):null)),...[t(it)].filter(Boolean));
   if(top)head.scrollIntoView({block:'start'})})()}).catch(()=>box.replaceChildren(fail()));
  return box}
+
+// الاختبارات الدورية محلولة، ورقة ورقة. المحتوى من tools/math/dawri.mjs
+const D=Object.assign({p:0,hide:false},store.get('fz-dawri',{}));
+export const paper=(x,hide)=>el('div',{class:'u4ps one'},x.q.map(q=>prob(q,hide)));
+export function papers(it,t){
+ const box=el('section',{class:'stack u4'+(it.visible?'':' draft')});
+ json(it.data.src).then(d=>{(function draw(top){
+  const x=d.p[D.p]||d.p[D.p=0],nx=d.p[D.p+1],go=i=>()=>{D.p=i;store.set('fz-dawri',D);draw(1)},head=el('div',{class:'u4h'},el('h2',{},x.t));
+  box.replaceChildren(...[el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.note)),
+    el('div',{class:'row'},el('button',{'aria-pressed':String(D.hide),onclick:()=>{D.hide=!D.hide;store.set('fz-dawri',D);draw()}},D.hide?'أظهر كل الحلول':'خبِّ الحلول وجرّب'),el('a',{class:'btn main',href:d.pdf,target:'_blank',rel:'noopener'},'كلها PDF'))),
+   el('div',{class:'u4l',role:'group','aria-label':'الاختبارات'},d.p.map((p,i)=>el('button',{'aria-pressed':String(i===D.p),onclick:go(i)},el('b',{},'الوحدة '+p.u),el('span',{},p.t)))),
+   el('div',{class:'u4s'},head,x.also?el('p',{class:'muted'},x.also):null,paper(x,D.hide),
+    el('div',{class:'row end'},el('a',{class:'btn main',href:`#${it.subject}-drill`},'تدرّب بأرقام ثانية'),nx?el('button',{onclick:go(D.p+1)},'التالي: '+nx.t):null)),t(it)].filter(Boolean));
+  if(top)head.scrollIntoView({block:'start'})})()}).catch(e=>{console.error(e);box.replaceChildren(fail())});
+ return box}
