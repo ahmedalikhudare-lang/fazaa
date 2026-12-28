@@ -37,6 +37,6 @@ export function notes(it,t){
   const list=el('div',{class:'stack ls'},c.l.map(lesson));
   const hide=el('button',{'aria-pressed':'false',onclick:()=>{cover=!cover;list.classList.toggle('veil',cover);list.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));hide.setAttribute('aria-pressed',String(cover));hide.textContent=cover?'أظهر التعاريف':'غطِّ التعاريف وسمّع'}},'غطِّ التعاريف وسمّع');cover=false;
   list.addEventListener('click',e=>{if(cover)e.target.closest('.df')?.classList.add('on')});
-  b.replaceChildren(el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.by)),el('a',{class:'btn',href:d.pdf,target:'_blank',rel:'noopener'},'كل الملخص PDF')),
+  b.replaceChildren(el('div',{class:'tip',role:'note'},el('b',{},'تنبيه: '),'هذا الملخص ليس من المعلم، فقط من طالب.'),el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.by)),el('a',{class:'btn',href:d.pdf,target:'_blank',rel:'noopener'},'كل الملخص PDF')),
    picks(d.ch.length,draw),el('div',{class:'bar2'},name(c,count(c.l.length,'درس','درسين','دروس')),hide),list,...[t(it)].filter(Boolean))})()}).catch(e=>{console.error(e);b.append(fail())});
  return b}
