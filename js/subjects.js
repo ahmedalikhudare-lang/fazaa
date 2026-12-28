@@ -43,7 +43,7 @@ function english(){
 
 export const SUBJECTS=[
  {id:'bio',name:'أحياء',long:'الأحياء',art:bio,tabs:{spec:{},video:{},quiz:{},drill:{name:'المفردات',one:'مفردات'}}},
- {id:'chem',name:'كيمياء',long:'الكيمياء',art:chem},
+ {id:'chem',name:'كيمياء',long:'الكيمياء',art:chem,tabs:{spec:{},video:{},sum:{},drill:{},quiz:{},test35:{id:'test35',name:'35 سؤال',one:'اختبار',empty:''}}},
  {id:'phys',name:'فيزياء',long:'الفيزياء',art:physics,tabs:{spec:{},video:{},sum:{},drill:{},quiz:{}}},
  {id:'math',name:'رياضيات',long:'الرياضيات',art:math},
  {id:'kif',name:'كفايات',long:'الكفايات اللغوية',art:arabic},

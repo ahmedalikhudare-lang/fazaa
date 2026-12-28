@@ -17,7 +17,8 @@ const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: ال�
  {id:'math-dawri-drill',kind:'drill',title:'بأرقام ثانية',data:{src:'data/math/dawri-drill.json',plain:1}},
  {id:'math-units',kind:'quiz',title:'اختبارات الوحدات',data:{src:'data/math/units.json',all:'كل الوحدات'}},
  {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
-FIXED.push({id:'chem-first',subject:'chem',kind:'quiz',title:'الاختبار السابق عن بعد',visible:true,fixed:true,data:{src:'data/chem/first.json',note:'أسئلة اختبارنا اللي راح'}});
+// اختبار سابق كان عن بعد، بنفس أسئلته وترتيب خياراته. له تبويب لحاله (test35) غير اختبارات الفصول
+FIXED.push({id:'chem-35',subject:'chem',kind:'test35',title:'اختبار 35 سؤال',visible:true,fixed:true,data:{src:'data/chem/ikhtibar35.json',exam:1,note:'أسئلة اختبار سابق كان عن بعد، من الفصول 1 و2 و3 و5.'}});
 FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات الفصول',visible:true,fixed:true,data:{src:'data/chem/quiz.json',all:'كل الفصول'}});
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
@@ -37,7 +38,7 @@ const video=t=>it=>{if(it.data.vid)return clip(it.data.vid,it.data.tk,it.title,i
 export async function page(root,id,part){
  const s=subject(id),kinds=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS;let all;
  try{all=(await items()).filter(i=>i.subject===id)}catch(e){root.append(el('div',{class:'in page'},el('p',{class:'err'},'ما وصلنا للسيرفر. تأكد من النت وحدّث الصفحة.')));return}
- const quizzes=all.filter(i=>i.kind==='quiz'||i.data.plain),pool=[...quizzes,...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
+ const quizzes=all.filter(i=>i.kind==='quiz'||i.data.plain||i.data.exam),pool=[...quizzes,...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
  if(part==='pairs')return exam.pairs(root,id);
  if(part==='run')return exam.run(root,pool,id);if(part==='learn')return quiz.learn(root,pool,id);
  const tabs=kinds.filter(k=>all.some(i=>i.kind===k.id)),k=tabs.find(k=>k.id===(part||s.first))||tabs[0],box=el('div',{class:'in stack'});
@@ -48,6 +49,7 @@ export async function page(root,id,part){
   const mine=(await items()).filter(i=>i.subject===id&&i.kind===k.id),t=tools(draw);box.replaceChildren();
   if(!mine.length){box.append(el('div',{class:'empty'},el('p',{},k.empty),isAdmin()?el('a',{class:'btn main',href:'#admin'},'أضف '+k.one):k.id!=='spec'?el('a',{class:'btn',href:`#${id}-spec`},'شوف التحديدات'):el('a',{class:'btn',href:'#pomodoro'},'ذاكر بالبومودورو')));return}
   if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)];box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
+  if(mine[0].data.exam)return quiz.list(box,mine,id,t,mine,k.id);
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
   if(k.id==='drill')return box.append(...mine.map(i=>i.data.prob?problems(i,t):i.data.book?exam.words(i,t,id):drills(i,t,id)));
   if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
