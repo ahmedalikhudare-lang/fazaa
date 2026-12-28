@@ -17,6 +17,7 @@ const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: ال�
  {id:'math-dawri-drill',kind:'drill',title:'بأرقام ثانية',data:{src:'data/math/dawri-drill.json',plain:1}},
  {id:'math-units',kind:'quiz',title:'اختبارات الوحدات',data:{src:'data/math/units.json',all:'كل الوحدات'}},
  {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
+FIXED.push({id:'chem-first',subject:'chem',kind:'quiz',title:'الاختبار السابق عن بعد',visible:true,fixed:true,data:{src:'data/chem/first.json',note:'أسئلة اختبارنا اللي راح'}});
 FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات الفصول',visible:true,fixed:true,data:{src:'data/chem/quiz.json',all:'كل الفصول'}});
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
