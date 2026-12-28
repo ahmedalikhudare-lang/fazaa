@@ -21,7 +21,7 @@ const files=new Map();export const Q=new Map();
 export async function load(item){
  if(files.has(item.id))return files.get(item.id);
  const src=item.src||item.data?.src,d=src?await fetch(src,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}):item.data.quiz;
- d.parts.forEach((p,i)=>{p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)});boards(item,p)});
+ d.parts.forEach((p,i)=>{p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${q.at??j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)});boards(item,p)});
  files.set(item.id,d);return d}
 // أسئلة وصّل من كلمات القسم المحددة: من 3 إلى 5 كلمات في السؤال، ورقم ثابت لكل سؤال
 function boards(item,p){const ws=(p.words||[]).map((w,i)=>({w:w.w,en:w.en,m:w.m,key:`${item.id}|${p.id}|${i}`})).filter(w=>w.m);p.w=[];if(ws.length<3)return;
