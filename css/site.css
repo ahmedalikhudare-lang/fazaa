@@ -1,6 +1,6 @@
 /* نهار: ورق أبيض وقلم تحديد. ليل: سبورة خضرا وطباشير */
 :root{color-scheme:light dark;
---desk:light-dark(#fff,#14322a);--band:light-dark(#ffe14d,#1c4539);--ink:light-dark(#16213e,#f3f1e3);--soft:light-dark(#4d5670,#b9cdbf);
+--desk:light-dark(#fff,#14322a);--band:light-dark(#16213e,#1c4539);--ink:light-dark(#16213e,#f3f1e3);--soft:light-dark(#4d5670,#b9cdbf);
 --line:light-dark(#d5d8e2,#3a6153);--sheet:light-dark(#fff,#1b4034);--fill:light-dark(#f0f1f6,#21493c);
 --pen:light-dark(#1b3fc4,#f8e68a);--onpen:light-dark(#fff,#1b2a16);--mark:light-dark(#ffe14d,#a58a12);
 --ok:light-dark(#d5f3e0,#14532f);--glow:light-dark(#0fa860,#4dffa0);--no:light-dark(#fde0db,#5a231c);--nol:light-dark(#b3261e,#ff9d8f);
@@ -53,7 +53,7 @@ mark{background:linear-gradient(transparent 12%,var(--mark) 12% 88%,transparent 
 /* الرئيسية */
 .hero{overflow-x:clip;padding-top:clamp(26px,5vw,56px)}
 .hero .txt{position:relative;padding-bottom:26px}.hero .txt::before{content:"";position:absolute;z-index:-1;inset:calc(-1*clamp(26px,5vw,56px)) -50vw -96px;background:var(--band)}
-.hero .in{position:relative;z-index:0}
+.hero .in{position:relative;z-index:0}.hero .txt{color:light-dark(#fff,#f3f1e3)}@media(min-width:1000px){.hero .soon{color:light-dark(#c8d0e8,#b9cdbf)}}
 .hero h1{font-size:clamp(38px,8.4vw,72px);line-height:1.08;max-width:12em}
 .hero p{font-size:clamp(17px,2.4vw,21px);margin-top:12px;max-width:34em}
 .shelf{min-height:clamp(380px,112vw,470px);display:grid;gap:18px;align-content:start}.soon{color:var(--soft);font-size:16px!important;margin:0!important}
@@ -268,7 +268,7 @@ h4{margin:0;font-size:17px}
 
 /* كلمة أحمد أول الدخول */
 .hello{width:min(92vw,500px);max-height:92dvh;overflow:auto;background:var(--sheet);color:var(--ink);border-radius:16px}
-.hello h2{background:light-dark(#ffe14d,#a58a12);color:light-dark(#16213e,#fff);padding:20px 24px 18px;font-size:34px}
+.hello h2{background:var(--band);color:#fff;padding:20px 24px 18px;font-size:34px}
 .hello .say{display:grid;gap:12px;padding:20px 24px 6px;font-size:18px;line-height:1.75}
 .hello .sign{padding:8px 24px 18px;color:var(--soft)}
 .hello .sign b{display:block;font:700 32px/1.3 FzD,Fz,serif;color:light-dark(#1b3fc4,#f8e68a)}
