@@ -19,6 +19,7 @@ const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: ال�
  {id:'math-dawri-quiz',kind:'quiz',title:'الاختبارات الدورية',data:{src:'data/math/dawri-quiz.json'}}].map(x=>({subject:'math',visible:true,fixed:true,...x}));
 // اختبار سابق كان عن بعد، بنفس أسئلته وترتيب خياراته. له تبويب لحاله (test35) غير اختبارات الفصول
 FIXED.push({id:'chem-35',subject:'chem',kind:'test35',title:'اختبار 35 سؤال',visible:true,fixed:true,data:{src:'data/chem/ikhtibar35.json',exam:1,note:'أسئلة اختبار سابق كان عن بعد، من الفصول 1 و2 و3 و5.'}});
+FIXED.push({id:'chem-laws',subject:'chem',kind:'laws',title:'قوانين الكيمياء ومسائلها',visible:true,fixed:true,data:{src:'data/chem/laws.json',by:'كل قانون ومعه مسألة محلولة خطوة خطوة، ومسألة تجربها أنت',laws:1}});
 FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات الفصول',visible:true,fixed:true,data:{src:'data/chem/quiz.json'}});
 // ملخص الكفايات مدموج من ملخصات الطلاب، والاختبار مبني عليه
 FIXED.push({id:'kif-sum',subject:'kif',kind:'sum',title:'ملخص الكفايات كامل',visible:true,fixed:true,data:{src:'data/kif/sum.json',by:'مجموع من ملخصات طلاب ودفاترهم، الوحدات الخمس كلها'}});
@@ -38,10 +39,12 @@ const doc=t=>it=>{const z=(it.data.images||[]).map((s,i)=>({src:s,alt:`${it.titl
  it.data.files?.map(f=>el('a',{class:'btn',href:f,target:'_blank',rel:'noopener',style:'justify-self:start'},'افتح ملف PDF')),t(it))};
 const video=t=>it=>{if(it.data.vid)return clip(it.data.vid,it.data.tk,it.title,it.data.by);const id=ytid(it.data.url);return id?player(id,it.title,it.data.by,t(it)):el('p',{class:'err'},'رابط المقطع ما هو مضبوط: '+it.title)};
 
+export const poolOf=all=>[...all.filter(i=>i.kind==='quiz'||i.data.plain||i.data.exam),...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
+export{poolOf as pool};
 export async function page(root,id,part){
  const s=subject(id),kinds=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS;let all;
  try{all=(await items()).filter(i=>i.subject===id)}catch(e){root.append(el('div',{class:'in page'},el('p',{class:'err'},'ما وصلنا للسيرفر. تأكد من النت وحدّث الصفحة.')));return}
- const quizzes=all.filter(i=>i.kind==='quiz'||i.data.plain||i.data.exam),pool=[...quizzes,...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
+ const pool=poolOf(all);
  if(part==='pairs')return exam.pairs(root,id);
  if(part==='run')return exam.run(root,pool,id);if(part==='learn')return quiz.learn(root,pool,id);
  const tabs=kinds.filter(k=>all.some(i=>i.kind===k.id)),k=tabs.find(k=>k.id===(part||s.first))||tabs[0],box=el('div',{class:'in stack'});
@@ -56,5 +59,5 @@ export async function page(root,id,part){
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
   if(k.id==='drill')return box.append(...mine.map(i=>i.data.prob?problems(i,t):i.data.book?exam.words(i,t,id):drills(i,t,id)));
   if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
-  box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.papers?papers:i.data.solved?solved:i.data.marks?marks:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
+  box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.laws?notes:i.data.papers?papers:i.data.solved?solved:i.data.marks?marks:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
  await draw()}

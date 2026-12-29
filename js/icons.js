@@ -7,5 +7,7 @@ export const ICON={
  chat:i('<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.2h8M8 12.2h5"/>'),
  clock:i('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 2M9.5 2h5"/>'),
  cup:i('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.500H3.500c0 3.500 1.500 5 4 5.300M17 5.500h3.500c0 3.500-1.500 5-4 5.300M12 14v3.500M8 20.500h8M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/>'),
+ flame:i('<path d="M12 3c.6 3.600 5.500 5.600 5.500 11a5.500 5.500 0 0 1-11 0c0-2.200 1-3.600 2.200-4.800.2 1.700 1 2.500 1.800 2.800C10 8.500 10.500 5.500 12 3z"/>'),
+ heart:i('<path d="M12 20S4 15 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15 12 20 12 20z"/>'),
  user:i('<circle cx="12" cy="8" r="4"/><path d="M4 21c.6-4 3.8-6 8-6s7.400 2 8 6"/>')};
 export const LOGO='<svg viewBox="0 0 26 30" aria-hidden="true"><rect x="1" y="1" width="24" height="28" rx="4" fill="#1b55e2"/><path d="M19 1h2a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4h-2z" fill="#123a9c"/><rect x="4" y="6" width="12" height="10" rx="1.6" fill="#fff"/><path d="M6 11h8" stroke="#ffe14d" stroke-width="4.500"/></svg>';

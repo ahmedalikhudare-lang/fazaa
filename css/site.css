@@ -73,7 +73,7 @@ mark{background:linear-gradient(transparent 12%,var(--mark) 12% 88%,transparent 
 @media(hover:hover){.book:hover .cover{transform:rotateY(16deg)}}
 .book:active .cover{transform:rotateY(22deg)}.book:focus-visible{outline-offset:10px}
 .desk{display:grid;gap:clamp(18px,3vw,30px);margin-block:clamp(44px,7vw,80px)}
-@media(min-width:860px){.desk{grid-template-columns:repeat(3,minmax(0,1fr))}.desk .clock,.desk .crowd{font-size:clamp(44px,5.4vw,68px)}}
+@media(min-width:860px){.desk{grid-template-columns:repeat(2,minmax(0,1fr))}.desk .clock,.desk .crowd{font-size:clamp(44px,5.4vw,68px)}}
 .rank .crowd{font-size:clamp(44px,10vw,68px)}
 .panel{border-radius:16px;padding:clamp(20px,3.4vw,34px);background:var(--fill);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .panel .btn,.panel button{margin-top:auto}

@@ -49,7 +49,7 @@ export function part({s,name,title,sub,ids,key,back,keep,names=['احفظ','اخ
  el('div',{class:'row'},el('button',{onclick:()=>study(s,name,ids,{key,back,keep})},names[0]),el('button',{class:'main',onclick:()=>start(s,name,ids,{key,back,keep})},names[1])))}
 
 // الشامل ياخذ من كل قسم بالتساوي
-const spread=(gs,n)=>{const g=gs.map(mix),out=[];while(out.length<n&&g.some(x=>x.length))for(const x of g)if(x.length&&out.length<n)out.push(x.pop());return out};
+export const spread=(gs,n)=>{const g=gs.map(mix),out=[];while(out.length<n&&g.some(x=>x.length))for(const x of g)if(x.length&&out.length<n)out.push(x.pop());return out};
 // اختبار فزعة من المحدد بس: الأسئلة اللي أرقامها متغيرة ما تدخل، والأحياء من صفحات التقويم بس (لها i)، والإنجليزي 100 من تمارين الكتاب المحددة، تتغير كل مرة
 const PICK={bio:(f,i,q)=>!!q.i,math:f=>!/\/(units|dawri-drill)\./.test(f),phys:(f,i)=>!/nums/.test(f)||!i,eng:(f,i,q)=>/\/(gram|vocab)\./.test(f)&&q.b};
 const DRAW={eng:gs=>{const g=gs.filter(x=>x.f.includes('gram')),v=gs.filter(x=>!x.f.includes('gram'));return[...spread(g.map(x=>x.ids),60),...spread(v.map(x=>x.ids),40)]}};
@@ -120,6 +120,15 @@ export function mini(ids,key){
   box.replaceChildren(...[el('p',{class:'muted small'},T.qof(k+1,ids.length)),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
  function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},T.of(ok,ids.length)),el('p',{},ok===ids.length?T.full:T.saved),el('button',{onclick:()=>{k=ok=0;ask()}},T.redo))}
  ask();return box}
+
+// للتحدي: نفس شكل السؤال، وأقسام المادة اللي تنفع
+export const kit={put,right,speak,face,order,lead,title,reason,choices,paint,figure};
+export async function sets(s,pool){
+ for(const it of pool)await load(it).catch(()=>{});
+ const seen=new Set(),m=new Map(),can=PICK[s]||(()=>true);
+ for(const it of pool)(files.get(it.id)?.parts||[]).forEach((p,i)=>{const f=it.src||it.data?.src||'',d=files.get(it.id),ch=p.ch||p.u,g=ch?(p.ch?'c':'u')+ch:i,key=`${s}|${it.id}|${g}`;
+  for(const q of p.q)if(can(f,i,q)&&!seen.has(q.pk)){seen.add(q.pk);if(!m.has(key))m.set(key,{key,ids:[],title:p.ch?`الفصل ${ch}: ${d.chapters?.find(c=>c.n===ch)?.t||''}`:p.u?`الوحدة ${ch}: ${/gram/.test(f)?'القواعد':'الكلمات'}`:/nums/.test(f)?'المسائل':p.t||it.title});m.get(key).ids.push(q.id)}});
+ return[...m.values()].filter(x=>x.ids.length>=5)}
 
 export async function run(root,items,s){
  for(const it of items)await load(it).catch(()=>{});
