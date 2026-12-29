@@ -1,7 +1,7 @@
 // نقاط XP: كل سؤال صح بـ 10 مرة في اليوم، وجلسة التركيز بـ 30. الحساب الأخير عند السيرفر
 import{el,store,count}from'./util.js';
 import{api}from'./api.js';
-export const ONE=10,AGAIN=3,FOCUS=30,WATCH=15,VIDS=false;
+export const ONE=10,AGAIN=3,FOCUS=30,WATCH=15,VIDS=true;
 const K='fz-xp',day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Riyadh'}),blank=()=>({who:null,day:day(),seen:[],q:[],f:false,v:[],vin:[],h:0,today:0,total:0});
 let S=Object.assign(blank(),store.get(K,{})),busy=null,tm;
 const subs=new Set(),keep=()=>{store.set(K,S);subs.forEach(f=>f(S))},fresh=()=>{if(S.day!==day()){S.day=day();S.seen=[];S.today=0}};
@@ -42,7 +42,7 @@ const row=(x,max)=>el('li',{class:x.me?'me':null},el('b',{class:'n'},x.n),el('sp
 // أول ثلاثة واقفين على كتب: كل ما زاد ترتيبه زادت الكتب تحته
 const COVER=['#1b55e2','#0c7a48','#6a32c9','#c8440c'];
 const pod=(x,i)=>el('li',{class:'p'+(i+1)+(x.me?' me':'')},el('b',{class:'nm'},x.name),el('span',{class:'pt',dir:'ltr'},pts(x.pts)),el('div',{class:'st','aria-hidden':'true'},Array.from({length:4-i},(_,k)=>el('i',{style:`background:${COVER[(k+i)%4]};margin-inline:${[0,7,3,9][k]}px ${[6,0,8,2][k]}px`}))),el('b',{class:'pl'},['الأول','الثاني','الثالث'][i]));
-const how=()=>el('section',{class:'how'},el('h2',{},'قاعدة النقاط'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح من أول مرة، في أي مادة.'),el('li',{},el('b',{dir:'ltr'},'3 XP'),'لو حليت نفس السؤال مرة ثانية في يوم ثاني. وبعدها ما ينحسب.'),el('li',{},el('b',{dir:'ltr'},'0 XP'),'لو غلطت أو ضغطت «ماني عارف»، وتنحسب عليك محاولة.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),VIDS?el('li',{},el('b',{dir:'ltr'},WATCH+' XP'),'لكل مقطع شرح تشوفه كامل، مرة وحدة لكل مقطع.'):null,el('li',{},el('b',{dir:'ltr'},'3,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
+const how=()=>el('section',{class:'how'},el('h2',{},'قاعدة النقاط'),el('ul',{},el('li',{},el('b',{dir:'ltr'},'10 XP'),'لكل سؤال تجاوبه صح من أول مرة، في أي مادة.'),el('li',{},el('b',{dir:'ltr'},'3 XP'),'لو حليت نفس السؤال مرة ثانية في يوم ثاني. وبعدها ما ينحسب.'),el('li',{},el('b',{dir:'ltr'},'0 XP'),'لو غلطت أو ضغطت «ماني عارف»، وتنحسب عليك محاولة.'),el('li',{},el('b',{dir:'ltr'},'30 XP'),'لكل جلسة تركيز كاملة في البومودورو، 20 دقيقة أو أكثر.'),VIDS?el('li',{},el('b',{dir:'ltr'},WATCH+' XP'),'لكل مقطع شرح تشوفه كامل، مرة وحدة لكل مقطع.'):null,el('li',{},el('b',{dir:'ltr'},'30,000 XP'),'أعلى شي ينحسب لك في اليوم.')));
 export async function page(root){
  const me=api.me(),box=el('div',{class:'in slim page stack bd'},el('h1',{},'المتصدرين'));root.append(box);
  if(!me){box.append(el('p',{},S.total?`جمعت ${pts(S.total).replace(' XP','')} نقطة على هذا الجهاز. سجّل وتدخل حسابك، وتنافس دفعتك.`:'سجّل وابدأ حل، وكل سؤال صح يرفعك في الترتيب.'),el('div',{class:'row'},el('a',{class:'btn main',href:'#account-new'},'أنشئ حسابك'),el('a',{class:'btn',href:'#account'},'عندي حساب')),how());return}

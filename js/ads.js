@@ -8,6 +8,7 @@ export function film(){
  // بعض الجوالات تمنع التشغيل بصوت لحاله، وقتها يبقى زر التشغيل ظاهر
  v.play().catch(()=>{})}
 export const ads=()=>el('section',{class:'ads','aria-labelledby':'ads-t'},el('h2',{id:'ads-t'},'الإعلانات'),
+ el('div',{class:'ad say'},el('div',{},el('h3',{},'تم تقليص تحديد الأحياء'),el('p',{},'انحذف الاختبار المقنن من كل الفصول، وصار عليك مراجعة الفصل بس. وإذا كنت منزّل ملف الـPDF نزّله من جديد.'),el('a',{class:'btn main',href:'#bio-spec'},'افتح تحديد الأحياء'))),
  el('div',{class:'ad say'},el('div',{},el('h3',{},'تم تحديث تحديد الإنجليزي'),el('p',{},'هذا التحديد النهائي الرسمي، ذاكر منه بس. وإذا كنت منزّل ملف الـPDF نزّله من جديد.'),el('a',{class:'btn main',href:'#eng-spec'},'افتح تحديد الإنجليزي'))),
  el('div',{class:'ad say'},el('div',{},el('h3',{},'تم تحديث تحديد الفيزياء'),el('p',{},'ذاكر من التحديد الجديد، وإذا كنت منزّل ملف الـPDF نزّله من جديد.'),el('a',{class:'btn main',href:'#phys'},'افتح تحديد الفيزياء'))),
  el('div',{class:'ad'},el('button',{class:'th','aria-label':'شغّل فيديو الموقع',onclick:film},el('img',{src:'data/fazaa.webp',alt:'',width:720,height:1280,loading:'lazy'})),
