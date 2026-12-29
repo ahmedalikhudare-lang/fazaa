@@ -38,7 +38,7 @@ function home(){
     el('section',{class:'panel'},el('h2',{},'شات الدفعة'),crowd,crowdt,ask,el('a',{class:'btn main',href:me?'#chat':'#account-new'},me?'ادخل الشات':'أنشئ حسابك')))));
  content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible);jad.open(id=>has({id}));const on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
  api.members().then(n=>{crowd.textContent=n;crowdt.textContent=n===0?'كن أول واحد يسجل':n===1?'مسجل في الموقع':n===2?'مسجلين في الموقع':n<11?'مسجلين في الموقع':'مسجل في الموقع'}).catch(()=>{crowd.hidden=crowdt.hidden=true});
- const off=xp.watch(s=>{score.textContent=xp.pts(s.total);score.hidden=!s.total}),stop=pomo.watch(()=>{digits(clock,mmss(pomo.left()));clock.style.setProperty('--done',pomo.progress()+'%')});const quiet=unread.watch(n=>{ask.textContent=n?`فاتتك ${missed(n)}.`:'اسأل وساعد غيرك. كتابة بس، والمراقب يمنع السب.';ask.classList.toggle('miss',!!n)});return()=>{off();stop();quiet()}}
+ const off=xp.watch(s=>{score.textContent=xp.pts(s.total);score.hidden=!s.total}),stop=pomo.watch(()=>{digits(clock,mmss(pomo.left()));clock.style.setProperty('--done',pomo.progress()+'%')});const quiet=unread.watch(n=>{ask.textContent=n?`فاتتك ${missed(n)}.`:'اسأل وساعد غيرك. أرسل كلام أو صورة أو ملف أو صوت.';ask.classList.toggle('miss',!!n)});return()=>{off();stop();quiet()}}
 
 let leave=null,turn=0;
 async function route(){

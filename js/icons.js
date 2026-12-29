@@ -2,6 +2,8 @@ const i=b=>`<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor"
 export const ICON={
  moon:i('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/>'),
  sun:i('<circle cx="12" cy="12" r="4.4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>'),
+ plus:i('<path d="M12 5v14M5 12h14"/>'),
+ mic:i('<path d="M12 4a2.6 2.6 0 0 0-2.6 2.6v4.8a2.6 2.6 0 0 0 5.2 0V6.6A2.6 2.6 0 0 0 12 4z"/><path d="M6.5 11.5a5.5 5.5 0 0 0 11 0M12 17v3"/>'),
  chat:i('<path d="M4 5h16v11H11l-5 4v-4H4z"/><path d="M8 9.2h8M8 12.2h5"/>'),
  clock:i('<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.6 2M9.5 2h5"/>'),
  cup:i('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5.500H3.500c0 3.500 1.500 5 4 5.300M17 5.500h3.500c0 3.500-1.500 5-4 5.300M12 14v3.500M8 20.500h8M9.500 20.500c0-2 1-3 2.500-3s2.500 1 2.500 3"/>'),

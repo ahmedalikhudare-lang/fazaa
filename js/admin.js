@@ -2,6 +2,7 @@ import{el,toast,phone,time,day,count}from'./util.js';
 import{api,isAdmin,WHY}from'./api.js';
 import{SUBJECTS,KINDS,subject}from'./subjects.js';
 import{items,forget,ytid,sure,tools}from'./content.js';
+import{view,kind as label}from'./attach.js';
 import{phoneField,passField}from'./account.js';
 async function shrink(f){ // يصغر الصور قبل الرفع
  if(!f.type.startsWith('image/'))return f;const b=await createImageBitmap(f),k=Math.min(1,1700/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)});
@@ -22,9 +23,9 @@ export async function page(root){
    await api.addItem(x);forget();e.target.reset();kind();toast('انحفظ كمسودة. اضغط «انشر» إذا جاهز.');await drawList()}catch(z){no('ما انحفظ. تأكد من النت، والملف أقل من 8 ميجا.')}
   btn.disabled=false;btn.textContent='احفظ كمسودة'};
  async function drawList(){const a=await items(true);list.replaceChildren(...(a.length?[...a].sort((x,y)=>x.visible-y.visible).map(i=>el('li',{},el('span',{},el('b',{},i.title),el('br'),el('span',{class:'muted small'},subject(i.subject).long+'، '+(KINDS.find(k=>k.id===i.kind)?.name||'الاختبارات'))),el('a',{class:'btn line',href:`#${i.subject}-${i.kind}`},'شوفه'),tools(drawList)(i))):[el('li',{class:'muted'},'ما أضفت شي للحين.')]))}
- async function drawChat(){const c=await api.adminChat(),row=(m,...b)=>el('li',{},el('span',{},el('b',{},m.name),el('br'),m.body||`مكتوم إلى ${time(m.until)}، ${day(m.until)}`),b);
+ async function drawChat(){const c=await api.adminChat(),row=(m,...b)=>el('li',{},el('span',{},el('b',{},m.name),el('br'),m.file?el('span',{class:'muted'},label(m.file)+(m.body?'، ':'')):null,m.file?view(m.file,' من '+m.name):null,m.body||m.file&&' '||`مكتوم إلى ${time(m.until)}، ${day(m.until)}`),b);
   const redo=f=>async()=>{await f();await drawChat()};
-  chat.replaceChildren(el('h2',{},'بلاغات الشات'),el('ul',{class:'list'},c.reports.length?c.reports.map(m=>row(m,el('span',{class:'muted small'},count(m.n,'بلاغ','بلاغين','بلاغات','بلاغ')),sure('احذف الرسالة',redo(()=>api.remove(m.id))),sure('اكتمه يوم',redo(()=>api.mute(m.user_id,24))))):el('li',{class:'muted'},'ما فيه بلاغات.')),
+  chat.replaceChildren(el('h2',{},'بلاغات الشات'),el('ul',{class:'list'},c.reports.length?c.reports.map(m=>row(m,el('span',{class:'muted small'},count(m.n,'بلاغ','بلاغين','بلاغات','بلاغ')),sure('احذف الرسالة',redo(()=>api.remove(m.id,m.file))),sure('اكتمه يوم',redo(()=>api.mute(m.user_id,24))))):el('li',{class:'muted'},'ما فيه بلاغات.')),
    el('h2',{},'المكتومين'),el('ul',{class:'list'},c.muted.length?c.muted.map(m=>row(m,el('button',{onclick:redo(()=>api.mute(m.user_id,0))},'فك الكتم'))):el('li',{class:'muted'},'ما فيه أحد مكتوم.')))}
  const[pl,pi]=phoneField(),[sl,sc,si]=passField('الرمز الجديد','6 خانات أو أكثر.','new-password');
  const reset=async e=>{e.preventDefault();const p=phone(pi.value);if(!p)return toast(WHY.phone);if(si.value.length<6)return toast(WHY.password);const r=await api.reset({phone:p,password:si.value}).catch(()=>({why:'server'}));if(r.ok)e.target.reset();toast(r.ok?'تغير الرمز. أرسله لصاحبه.':WHY[r.why]||WHY.server)};
