@@ -28,7 +28,7 @@ export default async function(){
   lastMessage:async()=>must(await db.from('messages').select('id').order('id',{ascending:false}).limit(1))[0]?.id??0,
   async unread(last){const r=await db.from('messages').select('id',{count:'exact',head:true}).gt('id',last).neq('user_id',me.id);must(r);return r.count||0},
   listen(add,remove,state){const c=db.channel('chat').on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},p=>add(p.new)).on('postgres_changes',{event:'DELETE',schema:'public',table:'messages'},p=>remove(p.old.id)).subscribe(s=>state(s==='SUBSCRIBED'));return()=>db.removeChannel(c)},
-  send:async(body,file=null)=>must(await db.rpc('chat_send',{body,file})),
+  send:async(body,file=null,reply=null)=>must(await db.rpc('chat_send',{body,file,reply})),
   async attach({blob,ext,meta}){const path=me.id+'/'+crypto.randomUUID()+'.'+ext;must(await db.storage.from('chat').upload(path,blob,{cacheControl:'31536000',contentType:blob.type}));return{path,...meta}},
   detach:async path=>must(await db.storage.from('chat').remove([path])),
   async fileLinks(paths){const o={};for(const r of must(await db.storage.from('chat').createSignedUrls(paths,86400)))if(r.signedUrl)o[r.path]=r.signedUrl;return o},
