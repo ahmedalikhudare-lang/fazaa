@@ -50,17 +50,23 @@ export function part({s,name,title,sub,ids,key,back,keep,names=['احفظ','اخ
 
 // الشامل ياخذ من كل قسم بالتساوي
 const spread=(gs,n)=>{const g=gs.map(mix),out=[];while(out.length<n&&g.some(x=>x.length))for(const x of g)if(x.length&&out.length<n)out.push(x.pop());return out};
-// البيج بوس: كل أسئلة المادة مرة وحدة. دمه ينقص مع كل سؤال ينحل، ويوقف متى ما بغى ويكمل بعدين
+// البيج بوس من المحدد بس: الأسئلة اللي أرقامها متغيرة ما تدخل، والإنجليزي 100 من تمارين الكتاب المحددة، تتغير كل مرة
+const PICK={math:f=>!/\/(units|dawri-drill)\./.test(f),phys:(f,i)=>!/nums/.test(f)||!i,eng:(f,i,q)=>/\/(gram|vocab)\./.test(f)&&q.b};
+const DRAW={eng:gs=>{const g=gs.filter(x=>x.f.includes('gram')),v=gs.filter(x=>!x.f.includes('gram'));return[...spread(g.map(x=>x.ids),60),...spread(v.map(x=>x.ids),40)]}};
+// البيج بوس: أسئلة المادة مرة وحدة. دمه ينقص مع كل سؤال ينحل، ويوقف متى ما بغى ويكمل بعدين
 export async function boss(s,name,pool){
  for(const it of pool)if(it.visible!==false)await load(it).catch(()=>{});
- const seen=new Set(),ids=[];for(const it of pool)for(const p of files.get(it.id)?.parts||[])for(const q of p.q)if(it.visible!==false&&!seen.has(q.pk)){seen.add(q.pk);ids.push(q.id)}
+ const seen=new Set(),gs=[],can=PICK[s]||(()=>true);for(const it of pool)if(it.visible!==false)(files.get(it.id)?.parts||[]).forEach((p,i)=>{const f=it.src||it.data?.src||'',g={f,ids:[]};gs.push(g);for(const q of p.q)if(can(f,i,q)&&!seen.has(q.pk)){seen.add(q.pk);g.ids.push(q.id)}});
+ const all=gs.flatMap(g=>g.ids),fresh=()=>DRAW[s]?DRAW[s](gs):all,ids=fresh(),ok=new Set(all);
  if(!ids.length)return null;
- const key='boss|'+s,en=speak(ids)===EN,box=el('section',{class:'boss'});
- const begin=()=>{delete P.boss[s];if(P.run?.boss&&P.run.s===s)P.run=null;start(s,en?'The Big Boss':'البيج بوس',ids,{key,boss:1})};
+ // اختبار محفوظ من قبل التغيير: نشيل منه اللي طلع من البوس
+ for(const r of[P.run?.boss&&P.run.s===s?P.run:null,P.boss[s]])if(r){for(const k of['ids','queue','ok','bad'])r[k]=r[k].filter(i=>ok.has(i));if(DRAW[s]&&r.ids.length!==ids.length){r.queue=[];if(P.run===r)P.run=null}}
+ const key=(PICK[s]?'boss2|':'boss|')+s,en=speak(ids)===EN,box=el('section',{class:'boss'});
+ const begin=()=>{delete P.boss[s];if(P.run?.boss&&P.run.s===s)P.run=null;start(s,en?'The Big Boss':'البيج بوس',fresh(),{key,boss:1})};
  (function draw(sure){
   let r=P.run?.boss&&P.run.s===s?P.run:P.boss[s];if(!r?.queue.length)r=null;
   const n=r?r.ids.length:ids.length,left=r?r.queue.length:n,b=P.best[key];
-  box.replaceChildren(...[el('p',{class:'bt'},'الاختبار الشامل النهائي'),el('h2',{},'البيج بوس'),el('p',{},`كل أسئلة ${name} في اختبار واحد. تقدر توقف وتكمل بعدين من نفس المكان.`),
+  box.replaceChildren(...[el('p',{class:'bt'},'الاختبار الشامل النهائي'),el('h2',{},'البيج بوس'),el('p',{},`${DRAW[s]?N(ids.length)+' من تمارين الكتاب المحددة، وتتغير كل مرة':'كل أسئلة '+name+' في اختبار واحد'}. تقدر توقف وتكمل بعدين من نفس المكان.`),
    el('div',{class:'hp'},el('div',{},el('span',{},r?'باقي من البوس':'دم البوس'),el('b',{dir:r?'ltr':null},r?`${left} / ${n}`:N(n))),el('div',{class:'bar'},el('i',{style:`width:${left/n*100}%`}))),
    b!=null&&el('p',{},b>=n?'هزمته كامل!':`أفضل نتيجة لك ${b} من ${ids.length}`),
    el('div',{class:'row'},r?el('button',{class:'gold',onclick:()=>{if(P.run!==r){hold();delete P.boss[s];r.queue=r.queue.filter(i=>Q.has(i));for(const k of['ids','ok','bad'])r[k]=r[k].filter(i=>Q.has(i));P.run=r;save()}go(s,'run')}},'كمّل المواجهة'):el('button',{class:'gold',onclick:begin},'واجه البوس'),

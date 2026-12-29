@@ -3,8 +3,8 @@ import{el,store,say,count,mmss}from'./util.js';
 import{json,player,fail}from'./study.js';
 const S=Object.assign({ch:1},store.get('fz-notes',{})),keep=()=>store.set('fz-notes',S);
 const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
-const picks=(n,draw)=>el('div',{class:'units chs',role:'group','aria-label':'الفصول'},Array.from({length:n},(_,i)=>el('button',{'aria-pressed':String(S.ch===i+1),onclick:()=>{S.ch=i+1;keep();draw()}},'الفصل '+(i+1))));
-const name=(c,x)=>el('div',{class:'cname'},el('h3',{},`الفصل ${ORD[S.ch-1]}: ${c.t}`),el('p',{class:'muted'},x));
+const picks=(n,draw,w='الفصل')=>el('div',{class:'units chs',role:'group','aria-label':w==='الفصل'?'الفصول':'الوحدات'},Array.from({length:n},(_,i)=>el('button',{'aria-pressed':String(S.ch===i+1),onclick:()=>{S.ch=i+1;keep();draw()}},w+' '+(i+1))));
+const name=(c,x,w)=>el('div',{class:'cname'},el('h3',{},w?`${w} ${S.ch}: ${c.t}`:`الفصل ${ORD[S.ch-1]}: ${c.t}`),el('p',{class:'muted'},x));
 const box=it=>el('section',{class:'stack'+(it.visible?'':' draft')});
 
 // المقاطع
@@ -27,16 +27,16 @@ export function body(l){
   return el('section',{class:'nb'},el('h4',{},...say(h)),o)})}
 
 export function notes(it,t){
- const b=box(it);json(it.data.src).then(d=>{S.ch=Math.min(S.ch,d.ch.length);let cover=false;(function draw(){
+ const b=box(it);json(it.data.src).then(d=>{if((S.k||'chem')!==it.subject){S.ch=1;S.k=it.subject}S.ch=Math.min(S.ch,d.ch.length);let cover=false;(function draw(){
   const c=d.ch[S.ch-1];
   const lesson=(l,i)=>{const seat=el('div',{});
    const go=(v,k)=>el('button',{onclick:e=>{e.target.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===e.target)));seat.replaceChildren(player(v.id,'','',null,v.at,true))},'aria-pressed':'false'},l.own?`${k?'تكملته':'ملخصه في المقطع'}، من ${mmss(v.at*1e3)}`:`شرح الدرس${l.v.length>1?'، الجزء '+ORD[k]:''}`);
-   const n=el('details',{class:'rule nts'},el('summary',{},el('b',{class:'nl',dir:'ltr'},l.n),el('span',{class:'lt'},l.t),el('span',{class:'muted small'},'صفحة '+l.p)),
-    el('div',{class:'rb'},el('p',{class:'clue'},el('b',{},'الفكرة: '),...say(l.i)),l.own?null:el('p',{class:'muted small'},'ما كتب الأستاذ ملخص بخطه لهذا الدرس، فهذا الملخص من الكتاب.'),el('div',{class:'row jump'},l.v.map(go)),seat,...body(l)));
+   const n=el('details',{class:'rule nts'},el('summary',{},el('b',{class:'nl',dir:'ltr'},l.n),el('span',{class:'lt'},l.t),l.p?el('span',{class:'muted small'},'صفحة '+l.p):null),
+    el('div',{class:'rb'},el('p',{class:'clue'},el('b',{},'الفكرة: '),...say(l.i)),l.own||!l.v?null:el('p',{class:'muted small'},'ما كتب الأستاذ ملخص بخطه لهذا الدرس، فهذا الملخص من الكتاب.'),l.v?el('div',{class:'row jump'},l.v.map(go)):null,seat,...body(l)));
    if(!i)n.open=true;return n};
   const list=el('div',{class:'stack ls'},c.l.map(lesson));
   const hide=el('button',{'aria-pressed':'false',onclick:()=>{cover=!cover;list.classList.toggle('veil',cover);list.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));hide.setAttribute('aria-pressed',String(cover));hide.textContent=cover?'أظهر التعاريف':'غطِّ التعاريف وسمّع'}},'غطِّ التعاريف وسمّع');cover=false;
   list.addEventListener('click',e=>{if(cover)e.target.closest('.df')?.classList.add('on')});
   b.replaceChildren(el('div',{class:'tip',role:'note'},el('b',{},'تنبيه: '),'هذا الملخص ليس من المعلم، فقط من طالب.'),el('div',{class:'bar2'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.by)),el('a',{class:'btn',href:d.pdf,target:'_blank',rel:'noopener'},'كل الملخص PDF')),
-   picks(d.ch.length,draw),el('div',{class:'bar2'},name(c,count(c.l.length,'درس','درسين','دروس')),hide),list,...[t(it)].filter(Boolean))})()}).catch(e=>{console.error(e);b.append(fail())});
+   picks(d.ch.length,draw,d.w),el('div',{class:'bar2'},name(c,count(c.l.length,'درس','درسين','دروس'),d.w),hide),list,...[t(it)].filter(Boolean))})()}).catch(e=>{console.error(e);b.append(fail())});
  return b}

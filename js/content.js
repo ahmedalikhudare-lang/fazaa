@@ -20,6 +20,9 @@ const FIXED=[{id:'math-dawri',kind:'spec',title:'الوحدات 1 و2 و3: ال�
 // اختبار سابق كان عن بعد، بنفس أسئلته وترتيب خياراته. له تبويب لحاله (test35) غير اختبارات الفصول
 FIXED.push({id:'chem-35',subject:'chem',kind:'test35',title:'اختبار 35 سؤال',visible:true,fixed:true,data:{src:'data/chem/ikhtibar35.json',exam:1,note:'أسئلة اختبار سابق كان عن بعد، من الفصول 1 و2 و3 و5.'}});
 FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات الفصول',visible:true,fixed:true,data:{src:'data/chem/quiz.json'}});
+// ملخص الكفايات مدموج من ملخصات الطلاب، والاختبار مبني عليه
+FIXED.push({id:'kif-sum',subject:'kif',kind:'sum',title:'ملخص الكفايات كامل',visible:true,fixed:true,data:{src:'data/kif/sum.json',by:'مجموع من ملخصات طلاب ودفاترهم، الوحدات الخمس كلها'}});
+FIXED.push({id:'kif-quiz',subject:'kif',kind:'quiz',title:'اختبارات الوحدات',visible:true,fixed:true,data:{src:'data/kif/quiz.json',note:'مبني على الملخص'}});
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];
