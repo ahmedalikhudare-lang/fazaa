@@ -1,7 +1,7 @@
 // كلمة أحمد بعد إنشاء الحساب، وبعد الموافقة يطلع فيديو الموقع. ما تروح إلا إذا ضغط «تمام، موافق»، وتنقرأ مرة ثانية من آخر الصفحة
 import{el,store}from'./util.js';
 import{api}from'./api.js';
-import{film}from'./ads.js';
+import{film,seen}from'./ads.js';
 export function hello(next){
  const ok=el('button',{class:'main',onclick:()=>{store.set('fz-hi',1);d.close();next?.()}},'تمام، موافق');
  const d=el('dialog',{class:'hello','aria-labelledby':'hi-t',onclose:()=>d.remove(),oncancel:e=>{if(!store.get('fz-hi'))e.preventDefault()}},
@@ -13,4 +13,5 @@ export function hello(next){
    el('p',{},'الله يوفقكم ويسهل عليكم.')),
   el('p',{class:'sign'},'أخوكم',el('b',{},'أحمد خضري')),ok);
  document.body.append(d);d.showModal();ok.focus({preventScroll:true});d.scrollTop=0}
-export const greet=()=>{if(api.me()&&!store.get('fz-hi')&&!document.querySelector('dialog.hello'))hello(film)};
+// الفيديو يطلع مرة وحدة لكل واحد: الجديد بعد الموافقة، والباقي أول ما يدخل. اللي جاي من رابط تحدي ما نأخره
+export const greet=()=>{if(document.querySelector('dialog'))return;if(api.me()&&!store.get('fz-hi'))hello(()=>seen()||film());else if(!seen()&&!location.hash.startsWith('#duel-'))film()};

@@ -24,6 +24,8 @@ export function show(){
 setInterval(beat,12e3);document.addEventListener('visibilitychange',beat);addEventListener('hashchange',show);
 
 const left=s=>{const h=Math.floor(s/3600),m=Math.ceil(s%3600/60);return h?`${count(h,'ساعة','ساعتين','ساعات','ساعة')}${m>1&&h<12?` و${m} د`:''}`:count(Math.max(1,m),'دقيقة','دقيقتين','دقايق','دقيقة')};
+// حالة السلسلة الحين، بكلام قصير للرئيسية
+export function now(){const k=S.streak,g=(Date.now()-S.at)/1e3,next=k?k.next-g:0,dies=k?k.dies-g:0,on=!!k?.n&&dies>0;return{n:on?k.n:0,short:!on?'ابدأ سلسلتك':next>0?'سلسلتك محفوظة':'حل سؤال قبل تنقطع'}}
 // السلسلة: تزيد كل 12 ساعة، وتنقطع لو مرت 24 ساعة بدون نقاط
 export function streak(){
  const n=el('b',{class:'n'}),t=el('p',{}),box=el('div',{class:'streak'},el('span',{class:'fl',html:ICON.flame}),n,t);

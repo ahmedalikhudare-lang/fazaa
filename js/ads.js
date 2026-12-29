@@ -1,18 +1,32 @@
-// قسم الإعلانات في الرئيسية، ومشغل فيديو الموقع
-import{el}from'./util.js';
-export function film(){
- const v=el('video',{src:'data/fazaa.mp4',poster:'data/fazaa.webp',controls:true,playsinline:'',preload:'auto','aria-label':'فيديو يعرّفك على الموقع'}),skip=el('button',{class:'main',onclick:()=>d.close()},'تخطي');
- const d=el('dialog',{class:'film','aria-label':'فيديو الموقع',onclose:()=>{v.pause();v.removeAttribute('src');v.load();d.remove()}},v,skip);
- v.addEventListener('ended',()=>skip.textContent='ادخل الموقع');
+// إعلانات الرئيسية، ومشغل فيديو الموقع
+import{el,store}from'./util.js';
+import{ICON}from'./icons.js';
+// كل ما نزل فيديو جديد نغيّر الاسم، فيطلع للكل مرة وحدة من جديد
+const SEEN='fz-film-2';
+export const seen=()=>!!store.get(SEEN);
+export function film(name='fazaa2'){
+ if(document.querySelector('dialog.film'))return;
+ const v=el('video',{src:`data/${name}.mp4`,poster:`data/${name}.webp`,controls:true,playsinline:'',preload:'auto','aria-label':'فيديو مميزات الموقع'}),skip=el('button',{class:'main',onclick:()=>d.close()},'تخطي'),loud=el('button',{class:'loud',hidden:true,onclick:()=>{v.muted=false;v.currentTime=0;v.play().catch(()=>{});loud.hidden=true}},'شغّل الصوت');
+ const d=el('dialog',{class:'film','aria-label':'فيديو الموقع',onclose:()=>{if(name==='fazaa2')store.set(SEEN,1);v.pause();v.removeAttribute('src');v.load();d.remove()}},v,el('div',{class:'fb'},loud,skip));
+ v.addEventListener('ended',()=>skip.textContent='ادخل الموقع');v.addEventListener('timeupdate',()=>{if(v.currentTime>5&&name==='fazaa2')store.set(SEEN,1)});v.addEventListener('volumechange',()=>{if(!v.muted)loud.hidden=true});
  document.body.append(d);d.showModal();skip.focus({preventScroll:true});
- // بعض الجوالات تمنع التشغيل بصوت لحاله، وقتها يبقى زر التشغيل ظاهر
- v.play().catch(()=>{})}
-export const ads=()=>el('section',{class:'ads','aria-labelledby':'ads-t'},el('h2',{id:'ads-t'},'الإعلانات'),
- el('div',{class:'ad say'},el('div',{},el('h3',{},'نزل تحدي صديقك'),el('p',{},'اختر اختبار وصاحبك، ويطلع لكم نفس السؤال في نفس الوقت، ومعكم مايك.'),el('a',{class:'btn main',href:'#duel'},'ابدأ تحدي'))),
- el('div',{class:'ad say'},el('div',{},el('h3',{},'نزلت قوانين الكيمياء محلولة'),el('p',{},'كل قانون ومعادلة ومسألة، والحل خطوة خطوة.'),el('a',{class:'btn main',href:'#chem-laws'},'افتح القوانين'))),
- el('div',{class:'ad say'},el('div',{},el('h3',{},'نزل ملخص الكفايات واختباراتها'),el('p',{},'الوحدات الخمس في ملخص واحد مع تدريبات محلولة، واختبار لكل وحدة.'),el('a',{class:'btn main',href:'#kif-sum'},'افتح ملخص الكفايات'))),
- el('div',{class:'ad say'},el('div',{},el('h3',{},'تم تقليص تحديد الأحياء'),el('p',{},'انحذف الاختبار المقنن من كل الفصول، وصار عليك مراجعة الفصل بس. وإذا كنت منزّل ملف الـPDF نزّله من جديد.'),el('a',{class:'btn main',href:'#bio-spec'},'افتح تحديد الأحياء'))),
- el('div',{class:'ad say'},el('div',{},el('h3',{},'تم تحديث تحديد الإنجليزي'),el('p',{},'هذا التحديد النهائي الرسمي، ذاكر منه بس. وإذا كنت منزّل ملف الـPDF نزّله من جديد.'),el('a',{class:'btn main',href:'#eng-spec'},'افتح تحديد الإنجليزي'))),
- el('div',{class:'ad say'},el('div',{},el('h3',{},'تم تحديث تحديد الفيزياء'),el('p',{},'ذاكر من التحديد الجديد، وإذا كنت منزّل ملف الـPDF نزّله من جديد.'),el('a',{class:'btn main',href:'#phys'},'افتح تحديد الفيزياء'))),
- el('div',{class:'ad'},el('button',{class:'th','aria-label':'شغّل فيديو الموقع',onclick:film},el('img',{src:'data/fazaa.webp',alt:'',width:720,height:1280,loading:'lazy'})),
-  el('div',{},el('h3',{},'شوف وش في الموقع بدقيقة'),el('p',{},'التحديدات والشروحات والتدريبات والاختبارات، كلها في فيديو واحد.'),el('button',{class:'main',onclick:film},'شغّل الفيديو'))));
+ // المتصفح يمنع الصوت قبل أول ضغطة، فيبدأ بدون صوت ومعه زر
+ v.play().catch(()=>{if(!d.isConnected)return;v.muted=true;loud.hidden=false;v.play().catch(()=>{})})}
+// مكان واحد صغير، والإعلانات تطلع فيه بالدور
+const NEWS=[['شوف الجديد','فيديو نص دقيقة',()=>film('fazaa-new')],
+ ['تحدي صديقك','نفس السؤال لكم الاثنين، ومعكم مايك','#duel'],
+ ['قوانين الكيمياء محلولة','كل قانون ومسألة خطوة خطوة','#chem-laws'],
+ ['ملخص الكفايات واختباراتها','الوحدات الخمس في ملخص واحد','#kif-sum'],
+ ['تقلص تحديد الأحياء','صار عليك مراجعة الفصل بس. نزّل الـPDF من جديد','#bio-spec'],
+ ['تحديد الإنجليزي النهائي','ذاكر منه بس. نزّل الـPDF من جديد','#eng-spec'],
+ ['تحديد الفيزياء الجديد','نزّل الـPDF من جديد','#phys'],
+ ['شوف المميزات كاملة','فيديو أقل من دقيقة',()=>film()]];
+export function ads(){
+ let i=0,iv=0;const n=NEWS.length,num=el('span',{class:'num',dir:'ltr'}),
+  all=NEWS.map(([t,p,h])=>{const c=[el('b',{},t),el('span',{},p)],f=typeof h==='function';if(f)c.push(el('i',{html:ICON.play}));return f?el('button',{class:'slide vid',onclick:h},c):el('a',{class:'slide',href:h},c)});
+ const show=k=>{i=(k+n)%n;all.forEach((a,j)=>{a.classList.toggle('on',j===i);a.inert=j!==i});num.textContent=`${i+1} / ${n}`},stop=()=>{clearInterval(iv);iv=0},by=d=>()=>{stop();show(i+d)};
+ const box=el('section',{class:'ads','aria-label':'الجديد'},el('div',{class:'slides'},all),el('div',{class:'turn'},el('button',{'aria-label':'الإعلان السابق',class:'prev',html:ICON.go,onclick:by(-1)}),num,el('button',{'aria-label':'الإعلان التالي',html:ICON.go,onclick:by(1)})));
+ show(0);
+ // يتقلب لحاله، ويوقف لو قلّبت بيدك أو كنت واقف عليه
+ if(!matchMedia('(prefers-reduced-motion:reduce)').matches)iv=setInterval(()=>{if(!box.isConnected)return stop();if(!document.hidden&&!document.querySelector('dialog')&&!box.matches(':hover,:focus-within'))show(i+1)},5000);
+ return box}
