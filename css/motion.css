@@ -7,7 +7,7 @@ button:not(:disabled):active,.btn:active,.tile:active,.stat:active{transform:sca
 .devbar{position:fixed;z-index:70;inset-inline-end:10px;bottom:max(10px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:99px;background:#16213e;color:#fff;font-size:14px;box-shadow:0 0 0 1.5px #ffffff30,0 6px 18px #0005;view-transition-name:devbar}
 .devbar a{background:#ffe14d;color:#16213e;border-radius:99px;padding:5px 12px;text-decoration:none;font-weight:700}
 .devbar button{min-height:0;padding:5px 12px;border-radius:99px;font-size:14px;background:#ffffff24;color:#fff}
-.kx{display:inline-block;white-space:nowrap;clip-path:inset(-1em 0);margin-inline:-.6px}
+.kx{display:inline-block;white-space:nowrap;clip-path:inset(-1em 0);margin-inline:-.035em}
 .pen,.intro .ibg{display:grid;place-items:center}.pen b,.intro b{font:700 clamp(64px,17vw,190px)/1.5 FzD,Fz,serif;font-style:normal;white-space:nowrap}
 .intro{position:fixed;inset:0;z-index:90;overflow:hidden}.intro .ibg{position:absolute;inset:0;background:#16213e;color:#ffe14d}.intro i{position:absolute;top:0;height:100%;width:calc(100%/6 + 1px)}
 .bit{position:fixed;z-index:80;pointer-events:none;border-radius:2px}
