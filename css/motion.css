@@ -8,7 +8,7 @@ button:not(:disabled):active,.btn:active,.tile:active,.stat:active{transform:sca
 .devbar a{background:#ffe14d;color:#16213e;border-radius:99px;padding:5px 12px;text-decoration:none;font-weight:700}
 .devbar button{min-height:0;padding:5px 12px;border-radius:99px;font-size:14px;background:#ffffff24;color:#fff}
 .kx{display:inline-block;white-space:nowrap;clip-path:inset(-1em 0);margin-inline:-.035em}
-.pen,.intro .ibg{display:grid;place-items:center}.pen b,.intro b{font:700 clamp(64px,17vw,190px)/1.5 FzD,Fz,serif;font-style:normal;white-space:nowrap}
+.intro .ibg{display:grid;place-items:center}.intro b{font:700 clamp(64px,17vw,190px)/1.5 FzD,Fz,serif;font-style:normal;white-space:nowrap}
 .intro{position:fixed;inset:0;z-index:90;overflow:hidden}.intro .ibg{position:absolute;inset:0;background:#16213e;color:#ffe14d}.intro i{position:absolute;top:0;height:100%;width:calc(100%/6 + 1px)}
 .bit{position:fixed;z-index:80;pointer-events:none;border-radius:2px}
 @media(hover:hover){.tile:hover,.stat:hover{box-shadow:0 12px 26px -14px #000a}.tile:hover .ti svg,.stat:hover .si svg{animation:nod .5s cubic-bezier(.3,1.6,.5,1)}}
@@ -25,19 +25,9 @@ button:not(:disabled):active,.btn:active,.tile:active,.stat:active{transform:sca
 html.wipe::view-transition-old(root){animation:none;mix-blend-mode:normal}html.wipe::view-transition-new(root){animation:wipe .52s cubic-bezier(.6,.05,.25,1) both;mix-blend-mode:normal}
 html.wipe::view-transition-group(pen){animation:pen .52s cubic-bezier(.6,.05,.25,1) both}
 html.wipe::view-transition-new(pen){animation:none;opacity:1}
-html.full .pen{width:100vw}
-html.full::view-transition-new(root){animation:cut .95s linear both}html.full::view-transition-group(pen){animation:cover .95s both}
-@keyframes cut{0%,49%{clip-path:inset(0 0 0 100%)}50%,100%{clip-path:inset(0)}}
-@keyframes cover{0%{transform:translateX(100vw);animation-timing-function:cubic-bezier(.5,0,.1,1)}40%,60%{transform:none;animation-timing-function:cubic-bezier(.7,0,.4,1)}100%{transform:translateX(-100vw)}}
 /* البطاقات تصغر وتبهت وهي طالعة من فوق الشاشة */
 @supports(animation-timeline:view()){.tile,.stat,.part,.nb li,.nb h4{animation:off linear both;animation-timeline:view();animation-range:exit 0% exit 100%}@keyframes off{to{opacity:.15;scale:.9;translate:0 -14px}}}
 @keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}@keyframes pen{from{transform:translateX(100vw)}to{transform:translateX(-30vw)}}
-/* الكتاب يكبر ويصير الصفحة */
-html.grow::view-transition-group(book){animation-duration:.62s;animation-timing-function:cubic-bezier(.7,0,.12,1);overflow:clip;border-radius:12px;background:var(--bk)}
-html.grow::view-transition-old(book),html.grow::view-transition-new(book){width:100%;height:100%;object-fit:cover;object-position:50% 0;mix-blend-mode:normal}
-html.grow::view-transition-old(book){animation:fadeo .3s both}html.grow::view-transition-new(book){animation:fadei .34s .12s both}
-html.grow::view-transition-old(root){animation:sinks .22s cubic-bezier(.5,0,.9,.4) both;mix-blend-mode:normal}html.grow::view-transition-new(root){animation:rises .5s .2s cubic-bezier(.16,1,.3,1) both;mix-blend-mode:normal}
-@keyframes fadeo{to{opacity:0}}@keyframes fadei{from{opacity:0}}@keyframes sinks{to{opacity:0;transform:scale(.94)}}@keyframes rises{from{opacity:0;transform:translateY(40px)}}
 .shot img{animation:pan 9s ease-in-out infinite alternate;animation-play-state:paused}.slide.on .shot img{animation-play-state:running}.slide.on .shot{animation:peek .7s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes pan{from{transform:none}to{transform:translateY(calc(-100% + 150px))}}@keyframes peek{from{transform:translateY(90%) rotate(16deg)}}
 .dstar{animation:blink 1s calc(var(--n)*.18s) infinite alternate}@keyframes blink{to{opacity:.2}}

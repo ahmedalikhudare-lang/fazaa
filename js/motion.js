@@ -91,25 +91,14 @@ view.addEventListener('toggle',e=>{const d=e.target;if(d.matches?.('details[open
 // ميلان خفيف مع الماوس
 if(matchMedia('(hover:hover)').matches){let on=null;view.addEventListener('pointermove',e=>{const t=e.target.closest('.tile,.stat');if(on&&on!==t)on.style.transform='';on=t;if(!t)return;const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`perspective(700px) rotateY(${x*9}deg) rotateX(${-y*9}deg)`});view.addEventListener('pointerleave',()=>{if(on)on.style.transform='';on=null})}
 
-// كل قسم له لونه واسمه على القلم
-const NAVY='#16213e',TINT={home:[NAVY,'#ffe14d','فزعة'],bio:['#0c7a48','#fff','الأحياء'],chem:['#6a32c9','#fff','الكيمياء'],phys:['#c8440c','#fff','الفيزياء'],math:['#1b55e2','#fff','الرياضيات'],kif:['#a01d3b','#fff','الكفايات'],eng:['#0a7584','#fff','الإنجليزي'],
- duel:['#ffe14d',NAVY,'التحدي'],study:['#1b45c4','#ffe14d','ذاكر مع خويك'],chat:['#4dffa0',NAVY,'الشات'],board:['#ffb14d',NAVY,'المتصدرين'],pomodoro:['#ff8fc7',NAVY,'المؤقت'],account:['#6cc8ff',NAVY,'حسابي'],admin:[NAVY,'#fff','الأدمن']};
-const page=()=>{const p=location.hash.slice(1).split('-')[0];return TINT[p]?p:'home'};let here=page();
-// اللي في الصفحة يطلع قبل ما يجي القلم
-const GONE='.book,.stat,.tile,.part,.nts,.rule,.boss,.item,.pgs,.opts button,.quiz .q,.head h1,.hero h1,.tabs a,.msg,.score,.row>.btn,.row>button';
-function leave(){let i=0;for(const e of view.querySelectorAll(GONE)){const r=e.getBoundingClientRect();if(!r.width||r.top>innerHeight||r.bottom<0)continue;if(i>24)break;const side=i%2?1:-1;
- e.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translate(${side*36}px,-26px) scale(.92)`}],{duration:210,delay:Math.min(i++,9)*12,easing:'cubic-bezier(.5,0,.9,.4)',fill:'forwards'})}return i}
-const root=document.documentElement;let cur=null,due=false;
-function change(cls,f){root.classList.remove('wipe','full','grow');root.classList.add(...cls.split(' '));const t=cur=document.startViewTransition(f);t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(cur===t)root.classList.remove('wipe','full','grow')});return t}
-addEventListener('hashchange',e=>{if(tapped?.matches('.pk button,.units button'))tapped=null;hot=performance.now()+(LIVE.test(location.hash)?1500:6500);if(e._mo)return;if(!VT||document.hidden){here=page();return}
- e.stopImmediatePropagation();if(due)return;due=true;
- const from=here,book=document.querySelector(`.book[data-s=${page()}] .cover`),b=book?.getBoundingClientRect(),grow=from==='home'&&b&&b.bottom>60&&b.top<innerHeight,back=page()==='home'&&TICK[from]&&document.querySelector('.head')?.getBoundingClientRect().bottom>40;
- setTimeout(()=>{due=false;const to=page(),big=to!==here,morph=big&&(grow||back),[bg,ink,name]=TINT[to],word=el('span',{class:'w'},name.split(' ')[0]),pen=el('i',{class:'pen',style:`background:${bg};color:${ink}`},big?el('b',{},word):null);here=to;
-  // الكتاب نفسه يكبر ويصير رأس الصفحة، ولما ترجع يرجع كتاب
-  const tag=n=>{if(n)n.style.viewTransitionName='book';return n},a=morph?tag(grow?book:document.querySelector('.head')):null;let z=null;if(morph)root.style.setProperty('--bk',getComputedStyle(a).backgroundColor);
-  change(morph?'grow':big?'wipe full':'wipe',async()=>{document.querySelectorAll('.pen').forEach(p=>p.remove());if(a)a.style.viewTransitionName='';start=performance.now()+(morph?330:big?560:240);const n=new HashChangeEvent('hashchange',{oldURL:e.oldURL,newURL:location.href});n._mo=1;dispatchEvent(n);
-   if(!morph){document.body.append(pen);if(big)to==='home'?stretch(word,800):write(word,420,170);return}
-   const q=grow?'.head':`.book[data-s=${from}] .cover`;for(let k=0;k<30&&!(z=view.querySelector(q));k++)await new Promise(r=>setTimeout(r,16));if(z&&!grow){const r=z.getBoundingClientRect();if(r.top>innerHeight)z=null;else z.parentNode.getAnimations().forEach(x=>x.cancel())}tag(z)}).finished.catch(()=>{}).then(()=>{pen.remove();if(z)z.style.viewTransitionName=''})},grow||back?0:leave()?230:0)},true);
+// شريط بسيط يمسح الشاشة بين الصفحات، ولونه لون القسم اللي تدخله
+const NAVY='#16213e',TINT={home:'#ffe14d',bio:'#0c7a48',chem:'#6a32c9',phys:'#c8440c',math:'#1b55e2',kif:'#a01d3b',eng:'#0a7584',duel:'#ffe14d',study:'#1b45c4',chat:'#4dffa0',board:'#ffb14d',pomodoro:'#ff8fc7',account:'#6cc8ff',admin:NAVY};
+const root=document.documentElement;let cur=null;
+addEventListener('hashchange',e=>{if(tapped?.matches('.pk button,.units button'))tapped=null;hot=performance.now()+(LIVE.test(location.hash)?1500:6500);if(e._mo||!VT||document.hidden)return;
+ e.stopImmediatePropagation();const pen=el('i',{class:'pen',style:`background:${TINT[location.hash.slice(1).split('-')[0]]||TINT.home}`});root.classList.add('wipe');
+ const t=cur=document.startViewTransition(()=>{document.querySelectorAll('.pen').forEach(p=>p.remove());start=performance.now()+260;const n=new HashChangeEvent('hashchange',{oldURL:e.oldURL,newURL:e.newURL});n._mo=1;dispatchEvent(n);document.body.append(pen)});
+ t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{pen.remove();if(cur===t)root.classList.remove('wipe')})},true);
+
 // الليل والنهار: الشمس تنزل والقمر يطلع، ومعهم الكلمة تمتد
 let dusk=false;
 function sky(night,swap,r){dusk=true;const rays=Array.from({length:12},(_,i)=>`<path d="M60 4V18" transform="rotate(${i*30} 60 60)" stroke="#ffd21f" stroke-width="6" stroke-linecap="round"/>`).join(''),
@@ -124,7 +113,7 @@ function sky(night,swap,r){dusk=true;const rays=Array.from({length:12},(_,i)=>`<
 document.querySelector('#top').addEventListener('click',e=>{const b=e.target.closest('button.ic');if(!b||b._mo)return;e.stopPropagation();e.preventDefault();if(dusk)return;const d=root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;sky(!d,()=>{const x=document.querySelector('#top button.ic')||b;x._mo=1;x.click();x._mo=0},(tapped?.isConnected?tapped:b).getBoundingClientRect())},true);
 
 // أول ما يفتح الموقع: فزعـــة تمتد، وبعدها ألوان المواد الست ترفع الستارة
-function intro(){const word=el('span',{class:'w'},'فزعة'),name=el('b',{},word),bars=['bio','chem','phys','math','kif','eng'].map((s,i)=>el('i',{style:`background:${TINT[s][0]};inset-inline-start:${i*100/6}%`})),bg=el('div',{class:'ibg'},name),box=el('div',{class:'intro','aria-hidden':'true'},bg,bars);
+function intro(){const word=el('span',{class:'w'},'فزعة'),name=el('b',{},word),bars=['bio','chem','phys','math','kif','eng'].map((s,i)=>el('i',{style:`background:${TINT[s]};inset-inline-start:${i*100/6}%`})),bg=el('div',{class:'ibg'},name),box=el('div',{class:'intro','aria-hidden':'true'},bg,bars);
  document.body.append(box);start=performance.now()+1900;hot=Math.max(hot,start+5000);const end=()=>{box.remove();start=0};box.onclick=end;
  name.animate([{opacity:0,transform:'translateY(60px) scale(.7)'},{opacity:1,transform:'none'}],{duration:420,easing:POP,fill:'both'});stretch(word,1300);
  bg.animate([{opacity:1},{opacity:0}],{duration:1,delay:1720,fill:'forwards'});
