@@ -72,6 +72,19 @@ export async function boss(s,name,pool){
    el('div',{class:'row'},r?el('button',{class:'gold',onclick:()=>{if(P.run!==r){hold();delete P.boss[s];r.queue=r.queue.filter(i=>Q.has(i));for(const k of['ids','ok','bad'])r[k]=r[k].filter(i=>Q.has(i));P.run=r;save()}go(s,'run')}},'كمّل الاختبار'):el('button',{class:'gold',onclick:begin},'ابدأ الاختبار'),
     r&&el('button',{class:'line',onclick:()=>{if(sure)begin();else{draw(true);setTimeout(()=>box.isConnected&&draw(),3500)}}},sure?'متأكد؟ اضغط مرة ثانية':'ابدأ من جديد'))].filter(Boolean))})();
  return box}
+// اختبار على مزاجك: ورقة أو درس أو وحدة، ومعاينتها قبل ما تبدأ
+export const PICK_KEY='fz-pick';
+async function chooser(it,d,s,back){
+ const all=d.parts.flatMap(p=>p.q),names=[...new Set(all.map(q=>q.l))],of=ls=>all.filter(q=>ls.includes(q.l)).map(q=>q.id);
+ const M={w:['ورقة',d.papers.map((p,i)=>({t:p.t,l:p.l,key:'w'+i}))],l:['درس',names.map(n=>({t:n,l:[n],key:'l'+n}))],u:['وحدة',d.parts.map((p,i)=>({t:p.t,l:[...new Set(p.q.map(q=>q.l))],key:String(i)}))]};
+ const S=Object.assign({m:'w',i:0},store.get(PICK_KEY,{})),box=el('div',{class:'choose'});if(!M[S.m]?.[1][S.i]){S.m='w';S.i=0}
+ const [notes,sum]=await Promise.all([import('./notes.js'),fetch(d.sum).then(r=>r.json())]).catch(()=>[]),lessons=sum?sum.ch.flatMap(c=>c.l):[];
+ function draw(){store.set(PICK_KEY,S);const list=M[S.m][1],x=list[S.i],ids=of(x.l),key=it.id+'|'+x.key,b=P.best[key],opt={key,back},name='الكفايات، '+x.t,see=lessons.filter(l=>x.l.includes(l.t));
+  const chips=(o,on,f,c)=>el('div',{class:'pk '+c,role:'group'},o.map((t,i)=>el('button',{'aria-pressed':String(on(i)),onclick:()=>{f(i);draw()}},t))),modes=Object.keys(M);
+  const paper=see.length?el('div',{class:'paper',tabindex:0,role:'region','aria-label':'معاينة '+x.t},el('p',{class:'ph'},'معاينة'),el('h3',{},x.t),see.map(l=>el('article',{},see.length>1?el('h4',{class:'pl'},l.t):null,el('p',{class:'pi'},...say(l.i)),notes.body(l)))):null;
+  box.replaceChildren(...[el('div',{class:'kpick'},el('p',{class:'pq'},'وش تبغى تختبر فيه؟'),chips(modes.map(m=>M[m][0]),i=>modes[i]===S.m,i=>{S.m=modes[i];S.i=0},'md'),chips(list.map(o=>o.t),i=>i===S.i,i=>{S.i=i},'it')),paper,
+   el('div',{class:'go'},el('p',{},el('b',{},N(ids.length)),b==null?'':`، أفضل نتيجة لك ${b}`),el('div',{class:'row'},el('button',{class:'main',onclick:()=>start(s,name,ids,opt)},'ابدأ الاختبار'),el('button',{onclick:()=>study(s,name,ids,opt)},'احفظ')))].filter(Boolean))}
+ draw();return box}
 export async function list(root,items,s,tools,pool=items,back='quiz'){
  let all=[];const cards=[];
  for(const it of pool)if(!items.includes(it))await load(it).catch(()=>{});
@@ -79,7 +92,7 @@ export async function list(root,items,s,tools,pool=items,back='quiz'){
   let d;try{d=await load(it)}catch(e){cards.push(el('section',{class:'item'},el('h2',{},it.title),el('p',{class:'err'},'ما قدرنا نفتح هذا الاختبار. حدّث الصفحة وجرب مرة ثانية.'),tools(it)));continue}
   const ids=d.parts.map(p=>p.q.map(q=>q.id)),one=d.parts.length===1;if(it.visible)all.push(...ids);
   cards.push(el('section',{class:'item'+(it.visible?'':' draft')},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},it.data.note||'',ids.length>1?[it.data.note?'، ':'',N(ids.flat().length)]:'')),
-   el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back,...(it.data.exam?{keep:1,names:['مع الإجابة','بدون إجابة']}:{})}))),tools(it)))}
+   d.papers?await chooser(it,d,s,back):el('div',{class:'parts'+(one?' one':'')},d.parts.map((p,i)=>part({s,name:d.en?(one?d.name:p.t):one?it.title:it.title+': '+p.t,title:p.t,ids:ids[i],key:it.id+'|'+i,back,...(it.data.exam?{keep:1,names:['مع الإجابة','بدون إجابة']}:{})}))),tools(it)))}
  const miss=P.miss.filter(i=>Q.has(i)&&pool.some(x=>i.startsWith(x.id+'|')));
  if(!all.length)all=[[...Q.keys()].filter(i=>items.some(x=>i.startsWith(x.id+'|')))];
  const go40=(name,en,x)=>()=>start(s,speak(x.flat())===EN?en:name,x===all?spread(all,40):mix(x).slice(0,40),{back});
