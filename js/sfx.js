@@ -1,4 +1,4 @@
-// مؤثرات المكالمة والإشعار: أصوات إلكترونية قصيرة من صنعنا. الملفات في data/sfx
+// مؤثرات المكالمة والإشعار: تنبيهات إلكترونية على نغمة وحدة، بدون لحن ولا إيقاع. الملفات في data/sfx
 const NAMES=['incoming','calling','join','end','mute','unmute','note'],buf={};let x=null,ringer=0,now=null,got=null;
 const wake=()=>{try{x=x||new(self.AudioContext||self.webkitAudioContext)();if(x.state!=='running')x.resume().catch(()=>{});return x}catch(e){return null}};
 const load=()=>got=got||Promise.all(NAMES.map(async n=>{try{const r=await fetch(`data/sfx/${n}.mp3`);if(r.ok)buf[n]=await wake().decodeAudioData(await r.arrayBuffer())}catch(e){got=null}}));
