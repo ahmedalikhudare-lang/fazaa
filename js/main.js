@@ -13,6 +13,7 @@ import{hello,greet}from'./hello.js';
 import*as xp from'./xp.js';
 import*as pulse from'./pulse.js';
 import*as duel from'./duel.js';
+import*as together from'./together.js';
 import{jadwal,coming}from'./jadwal.js';
 import{ads}from'./ads.js';
 const root=document.documentElement,view=$('#view');
@@ -55,7 +56,7 @@ async function route(){
  if(!api.live)view.append(el('div',{class:'note'},el('div',{class:'in'},'معاينة للتصميم: السيرفر ما انربط للحين، فالتسجيل والشات يشتغلون على جهازك بس. أول حساب تسويه يصير أدمن.')));
  const box=el('div');let out;
  try{if(!api.me()){view.append(box);out=account.lock(box)}else if(s){view.append(box);out=await content.page(box,p,q)}
-  else if(p==='chat'){view.append(box);out=chat.page(box)}else if(p==='duel'){view.append(box);out=duel.page(box,q)}else if(p==='board'){view.append(box);out=xp.page(box)}else if(p==='pomodoro'){view.append(box);out=pomo.page(box)}
+  else if(p==='chat'){view.append(box);out=chat.page(box)}else if(p==='duel'){view.append(box);out=duel.page(box,q)}else if(p==='study'){view.append(box);out=together.page(box)}else if(p==='board'){view.append(box);out=xp.page(box)}else if(p==='pomodoro'){view.append(box);out=pomo.page(box)}
   else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
  }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}
  if(my!==turn){typeof out==='function'&&out();return}leave=typeof out==='function'?out:null}
