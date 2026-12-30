@@ -9,6 +9,7 @@
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='2' width='24' height='28' rx='4' fill='%231b55e2'/%3E%3Cpath d='M22 2h2a4 4 0 0 1 4 4v20a4 4 0 0 1-4 4h-2z' fill='%23123a9c'/%3E%3Crect x='7' y='8' width='12' height='9' rx='1.5' fill='%23fff'/%3E%3Cpath d='M9 12.5h8' stroke='%23ffe14d' stroke-width='4'/%3E%3C/svg%3E">
 <script>try{const t=localStorage.getItem('fz-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="modulepreload" href="js/main.js"><link rel="modulepreload" href="js/config.js"><link rel="modulepreload" href="js/util.js"><link rel="modulepreload" href="js/icons.js"><link rel="modulepreload" href="js/subjects.js"><link rel="modulepreload" href="js/api.js"><link rel="modulepreload" href="js/pomodoro.js"><link rel="modulepreload" href="js/xp.js"><link rel="modulepreload" href="js/pulse.js"><link rel="modulepreload" href="js/sfx.js"><link rel="modulepreload" href="js/chat.js"><link rel="modulepreload" href="js/unread.js"><link rel="modulepreload" href="js/attach.js"><link rel="modulepreload" href="js/study.js"><link rel="modulepreload" href="js/quiz.js"><link rel="modulepreload" href="js/account.js"><link rel="modulepreload" href="js/admin.js"><link rel="modulepreload" href="js/content.js"><link rel="modulepreload" href="js/course.js"><link rel="modulepreload" href="js/exam.js"><link rel="modulepreload" href="js/notes.js"><link rel="modulepreload" href="js/sheet.js"><link rel="modulepreload" href="js/solved.js"><link rel="modulepreload" href="js/marks.js"><link rel="modulepreload" href="js/prob.js"><link rel="modulepreload" href="js/mx.js"><link rel="modulepreload" href="js/ideas.js"><link rel="modulepreload" href="js/stats.js"><link rel="modulepreload" href="js/hello.js"><link rel="modulepreload" href="js/ads.js"><link rel="modulepreload" href="js/duel.js"><link rel="modulepreload" href="js/voice.js"><link rel="modulepreload" href="js/together.js"><link rel="modulepreload" href="js/link.js"><link rel="modulepreload" href="js/mirror.js"><link rel="modulepreload" href="js/media.js"><link rel="modulepreload" href="js/jadwal.js"><link rel="modulepreload" href="js/motion.js">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/exam.css">
 <link rel="stylesheet" href="css/course.css">
@@ -17,11 +18,11 @@
 <body>
 <a class="skip" href="#view" data-skip>انتقل للمحتوى</a>
 <header id="top"></header>
-<main id="view" tabindex="-1"></main>
+<main id="view" tabindex="-1"><p class="opening" role="status">يفتح فزعة، لحظة<span>النت بطيء عندك. لو طولت حدّث الصفحة.</span></p></main>
 <footer id="foot"></footer>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <script type="module" src="js/fresh.js"></script>
-<script type="module" src="js/type.js"></script>
+<script type="module" async src="js/type.js"></script>
 <script type="module" src="js/motion.js"></script>
 <script type="module" src="js/main.js" onerror="if(!sessionStorage.getItem('fz-again')){sessionStorage.setItem('fz-again',1);location.reload()}else{sessionStorage.removeItem('fz-again');document.getElementById('view').textContent='ما اكتمل تحميل الصفحة. تأكد من النت وحدّثها.'}"></script>
 </body>

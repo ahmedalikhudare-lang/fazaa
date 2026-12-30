@@ -1,10 +1,11 @@
 // حركات الموقع: تراقب الصفحة وتحرك اللي يدخلها، بدون ما تلمس كود الموقع
 import{el}from'./util.js';
-import{api,isAdmin}from'./api.js';
+// ممنوع نستورد api.js هنا: سفاري يعلّق إذا انتظره ملفين رئيسيين
 const DEV=/\/dev\.html$/.test(location.pathname);
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,view=document.querySelector('#view'),VT=!calm&&!!document.startViewTransition;
+// انتقال الصفحات للكروم وأهله بس، لأن محرك سفاري يطيح معه
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,view=document.querySelector('#view'),VT=!calm&&!!document.startViewTransition&&!!navigator.userAgentData;
 if(DEV){// نسخة المطور للتجارب، وغير الأدمن يروح للموقع المنشور على نفس الصفحة
- const pub=()=>'index.html'+location.hash,gate=()=>{if(api.me()&&!isAdmin())location.replace(pub())};gate();api.onme(gate);
+ const pub=()=>'index.html'+location.hash,gate=({api,isAdmin})=>{const f=()=>{if(api.me()&&!isAdmin())location.replace(pub())};f();api.onme(f)};addEventListener('load',()=>import('./api.js').then(gate));
  const go=el('a',{href:'index.html'},'شوف المنشورة');go.onpointerdown=go.onfocus=go.onclick=()=>{go.href=pub()};
  document.body.append(el('div',{class:'devbar'},calm?'نسخة المطور، وجهازك موقف الحركات':'نسخة المطور',go));document.documentElement.dataset.dev=1}
 if(!calm){
@@ -128,10 +129,10 @@ document.querySelector('#top').addEventListener('click',e=>{const b=e.target.clo
 
 // أول ما يفتح الموقع: فزعـــة تمتد، وبعدها ألوان المواد الست ترفع الستارة
 function intro(){const word=el('span',{class:'w'},'فزعة'),name=el('b',{},word),bars=['bio','chem','phys','math','kif','eng'].map((s,i)=>el('i',{style:`background:${TINT[s]};inset-inline-start:${i*100/6}%`})),bg=el('div',{class:'ibg'},name),box=el('div',{class:'intro','aria-hidden':'true'},bg,bars);
- document.body.append(box);start=performance.now()+1900;hot=Math.max(hot,start+5000);const end=()=>{box.remove();start=0};box.onclick=end;
+ document.body.append(box);start=performance.now()+1900;hot=Math.max(hot,start+5000);const end=()=>{box.remove();start=0};box.onclick=end;setTimeout(()=>box.remove(),4500);
  name.animate([{opacity:0,transform:'translateY(60px) scale(.7)'},{opacity:1,transform:'none'}],{duration:420,easing:POP,fill:'both'});stretch(word,1300);
  bg.animate([{opacity:1},{opacity:0}],{duration:1,delay:1720,fill:'forwards'});
  Promise.all(bars.map((b,i)=>b.animate([{transform:'translateY(101%)',easing:'cubic-bezier(.6,0,.2,1)'},{transform:'none',offset:.42},{transform:'none',offset:.56,easing:'cubic-bezier(.6,0,.2,1)'},{transform:'translateY(-101%)'}],{duration:950,delay:1080+i*55,fill:'both'}).finished)).then(()=>box.remove(),()=>{})}
 let seen=false;try{seen=sessionStorage.getItem('fz-intro');sessionStorage.setItem('fz-intro',1)}catch(e){}
-if(!seen)intro();document.querySelector('.devbar')?.append(el('button',{onclick:intro},'المقدمة'));
+if(!seen&&self.fzFonts)intro();document.querySelector('.devbar')?.append(el('button',{onclick:intro},'المقدمة'));
 for(const n of view.children)enter(n)}
