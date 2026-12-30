@@ -51,6 +51,7 @@ export default async function(){
   studyReply:async(call,accept)=>must(await db.rpc('study_reply',{call,accept})),
   studyVoice:async(call,sig)=>must(await db.rpc('study_voice',{call,sig})),
   studyQuit:async call=>must(await db.rpc('study_quit',{call})),
+  adminStats:async()=>must(await db.rpc('admin_stats')),
   adminChat:async()=>must(await db.rpc('admin_chat')),
   items:async()=>must(await db.from('items').select('*').order('ord').order('created_at')),
   addItem:async x=>must(await db.from('items').insert(x).select().single()),

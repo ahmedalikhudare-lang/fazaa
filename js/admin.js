@@ -4,6 +4,7 @@ import{SUBJECTS,KINDS,subject}from'./subjects.js';
 import{items,forget,ytid,sure,tools}from'./content.js';
 import{view,kind as label}from'./attach.js';
 import{phoneField,passField}from'./account.js';
+import{stats}from'./stats.js';
 async function shrink(f){ // يصغر الصور قبل الرفع
  if(!f.type.startsWith('image/'))return f;const b=await createImageBitmap(f),k=Math.min(1,1700/Math.max(b.width,b.height)),c=el('canvas',{width:Math.round(b.width*k),height:Math.round(b.height*k)});
  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(b,0,0,c.width,c.height);const j=await new Promise(r=>c.toBlob(r,'image/webp',.86));return new File([j],'p.'+(j.type==='image/webp'?'webp':'png'),{type:j.type})}
@@ -29,7 +30,7 @@ export async function page(root){
    el('h2',{},'المكتومين'),el('ul',{class:'list'},c.muted.length?c.muted.map(m=>row(m,el('button',{onclick:redo(()=>api.mute(m.user_id,0))},'فك الكتم'))):el('li',{class:'muted'},'ما فيه أحد مكتوم.')))}
  const[pl,pi]=phoneField(),[sl,sc,si]=passField('الرمز الجديد','6 خانات أو أكثر.','new-password');
  const reset=async e=>{e.preventDefault();const p=phone(pi.value);if(!p)return toast(WHY.phone);if(si.value.length<6)return toast(WHY.password);const r=await api.reset({phone:p,password:si.value}).catch(()=>({why:'server'}));if(r.ok)e.target.reset();toast(r.ok?'تغير الرمز. أرسله لصاحبه.':WHY[r.why]||WHY.server)};
- root.append(el('div',{class:'in cols'},el('div',{class:'stack'},el('h1',{},'لوحة الأدمن'),el('p',{class:'muted'},'ما يطلع شي للطلاب إلا إذا ضغطت «انشر».'),el('a',{class:'btn',style:'justify-self:start',href:'dev.html'},'افتح نسخة المطور'),
+ root.append(el('div',{class:'in stack stp'},el('h1',{},'لوحة الأدمن'),stats()),el('div',{class:'in cols'},el('div',{class:'stack',style:'align-content:start'},el('h2',{},'المحتوى'),el('p',{class:'muted'},'ما يطلع شي للطلاب إلا إذا ضغطت «انشر».'),el('a',{class:'btn',style:'justify-self:start',href:'dev.html'},'افتح نسخة المطور'),
   el('form',{class:'form',onsubmit:add,novalidate:true},el('h2',{},'أضف محتوى'),el('label',{},'المادة',S),el('label',{},'القسم',T),el('label',{},'العنوان',title),vid,txt,err,btn),
   el('form',{class:'form',onsubmit:reset,novalidate:true,style:'margin-top:24px'},el('h2',{},'طالب نسى رمزه'),pl,sl,sc,el('button',{type:'submit'},'غيّر الرمز'))),
   el('div',{class:'stack',style:'align-content:start'},el('h2',{},'كل المحتوى'),list,chat)));
