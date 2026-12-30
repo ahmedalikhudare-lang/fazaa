@@ -42,7 +42,7 @@ function home(){
   el('div',{class:'in home'},
    el('section',{class:'stats','aria-label':'وضعك'},next?stat('#'+next[0],'clock',el('b',{},when),el('span',{},'على '+subject(next[0]).long),'when'):null,stat('#board','flame',fn,ft,'fire'),stat('#board','cup',pt,el('span',{},'نقاطك'),'xpn')),
    ads(),
-   el('section',{class:'tiles','aria-label':'اختصارات'},tile('#duel','duel','تحدي صديقك',el('span',{},'نفس السؤال لكم، ومعكم مايك'),'big'),tile('#board','cup','المتصدرين',el('span',{},'شوف ترتيبك')),tile('#pomodoro','clock','المؤقت',clock),tile('#chat','chat','الشات',talk)),
+   el('section',{class:'tiles','aria-label':'اختصارات'},tile('#duel','duel','تحدي صديقك',el('span',{},'نفس السؤال لكم، ومعكم مايك'),'big'),tile('#study','call','ذاكر مع خويك',el('span',{},'مكالمة صوت، وتشوف صفحته وهو يذاكر'),'big st'),tile('#board','cup','المتصدرين',el('span',{},'شوف ترتيبك')),tile('#pomodoro','clock','المؤقت',clock),tile('#chat','chat','الشات',talk)),
    jad));
  content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible);jad.open(id=>has({id}));const on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
  const offs=[xp.watch(s=>{pt.textContent=s.total.toLocaleString('en-US')}),pulse.watch(()=>{const k=pulse.now();fn.textContent=k.n;ft.textContent=k.short}),pomo.watch(()=>{clock.textContent=pomo.S.on?'شغال، باقي '+mmss(pomo.left()):'ركز 25 وارتاح 5'}),
