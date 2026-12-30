@@ -32,7 +32,23 @@ html.full::view-transition-new(root){animation:cut .95s linear both}html.full::v
 /* البطاقات تصغر وتبهت وهي طالعة من فوق الشاشة */
 @supports(animation-timeline:view()){.tile,.stat,.part,.nb li,.nb h4{animation:off linear both;animation-timeline:view();animation-range:exit 0% exit 100%}@keyframes off{to{opacity:.15;scale:.9;translate:0 -14px}}}
 @keyframes wipe{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0)}}@keyframes pen{from{transform:translateX(100vw)}to{transform:translateX(-30vw)}}
-html.sun::view-transition-old(root),html.sun::view-transition-old(top),html.sun::view-transition-new(top){animation:none}html.sun::view-transition-old(top){display:none}
-html.sun::view-transition-new(root){animation:sun .6s cubic-bezier(.5,0,.3,1) both;mix-blend-mode:normal}
-@keyframes sun{from{clip-path:circle(0 at var(--sx) var(--sy))}to{clip-path:circle(150vmax at var(--sx) var(--sy))}}
+/* الكتاب يكبر ويصير الصفحة */
+html.grow::view-transition-group(book){animation-duration:.62s;animation-timing-function:cubic-bezier(.7,0,.12,1);overflow:clip;border-radius:12px;background:var(--bk)}
+html.grow::view-transition-old(book),html.grow::view-transition-new(book){width:100%;height:100%;object-fit:cover;object-position:50% 0;mix-blend-mode:normal}
+html.grow::view-transition-old(book){animation:fadeo .3s both}html.grow::view-transition-new(book){animation:fadei .34s .12s both}
+html.grow::view-transition-old(root){animation:sinks .22s cubic-bezier(.5,0,.9,.4) both;mix-blend-mode:normal}html.grow::view-transition-new(root){animation:rises .5s .2s cubic-bezier(.16,1,.3,1) both;mix-blend-mode:normal}
+@keyframes fadeo{to{opacity:0}}@keyframes fadei{from{opacity:0}}@keyframes sinks{to{opacity:0;transform:scale(.94)}}@keyframes rises{from{opacity:0;transform:translateY(40px)}}
+.shot img{animation:pan 9s ease-in-out infinite alternate;animation-play-state:paused}.slide.on .shot img{animation-play-state:running}.slide.on .shot{animation:peek .7s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pan{from{transform:none}to{transform:translateY(calc(-100% + 150px))}}@keyframes peek{from{transform:translateY(90%) rotate(16deg)}}
+.st{animation:blink 1s calc(var(--n)*.18s) infinite alternate}@keyframes blink{to{opacity:.2}}
 }
+
+/* الرسمات: كل قطعة تكبر من نصها */
+:is(.cover,.pic) svg :is(circle,rect,path){transform-box:fill-box;transform-origin:center}
+/* بطاقة الجديد: متوسطة وفيها صورة الميزة */
+.ads{grid-template-columns:minmax(0,1fr) auto;min-height:150px}.slide,.slide.vid{grid-template-columns:auto minmax(0,1fr) clamp(104px,28vw,190px);height:150px;padding-block:0;align-content:center}.slide b,.slide>span:not(.shot){grid-column:2}.slide b{grid-row:1;font:700 clamp(21px,5.4vw,30px)/1.3 FzD,Fz,serif}.slide>span:not(.shot){grid-row:2}.slide .vid i,.slide.vid i{grid-area:1/1/3/2}
+.slide b{align-self:end}.slide>span:not(.shot){align-self:start}
+.slide .shot{grid-area:1/3/3/4;align-self:end;justify-self:center;width:min(100%,150px);height:132px;margin-top:18px;overflow:hidden;border-radius:16px 16px 0 0;border:4px solid #16213e;border-bottom:0;background:#fff;transform:rotate(-3deg) translateY(4px)}.shot img{display:block;width:100%;height:auto;min-height:100%}
+@media(max-width:619px){.ads{grid-template-columns:1fr}.turn{justify-content:center;padding:0;margin-top:-4px}.turn button{height:38px;min-height:38px}.slide{padding-inline:16px 12px}.slide.vid{gap:0 10px}}
+.sky{position:fixed;inset:0;z-index:88;overflow:hidden;display:grid;place-items:end center;padding-bottom:22vh}.sky b{position:relative;font:700 clamp(62px,15vw,150px)/1.4 FzD,Fz,serif;white-space:nowrap}.stars{position:absolute;inset:0}.st{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff}
+.wheel{position:absolute;left:50%;top:52vh;width:0;height:0}.wheel i{position:absolute;width:150px;height:150px;margin:-75px}.wheel .sun{top:-26vh}.wheel .moon{top:26vh;transform:rotate(180deg)}.sun g{transform-origin:60px 60px}

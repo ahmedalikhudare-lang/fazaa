@@ -13,18 +13,18 @@ export function film(name=LAST){
  // المتصفح يمنع الصوت قبل أول ضغطة، فيبدأ بدون صوت ومعه زر
  v.play().catch(()=>{if(!d.isConnected)return;v.muted=true;loud.hidden=false;v.play().catch(()=>{})})}
 // مكان واحد صغير، والإعلانات تطلع فيه بالدور
-const NEWS=[['شوف الجديد','ذاكر مع خويك وتحداه، فيديو 28 ثانية',()=>film()],
- ['ذاكر مع خويك','مكالمة صوت، وتشوف صفحته وهو يذاكر','#study'],
- ['تحدي صديقك','نفس السؤال لكم الاثنين، ومعكم مايك','#duel'],
- ['قوانين الكيمياء محلولة','كل قانون ومسألة خطوة خطوة','#chem-laws'],
- ['ملخص الكفايات واختباراتها','الوحدات الخمس في ملخص واحد','#kif-sum'],
- ['تقلص تحديد الأحياء','صار عليك مراجعة الفصل بس. نزّل الـPDF من جديد','#bio-spec'],
- ['تحديد الإنجليزي النهائي','ذاكر منه بس. نزّل الـPDF من جديد','#eng-spec'],
- ['تحديد الفيزياء الجديد','نزّل الـPDF من جديد','#phys'],
- ['شوف المميزات كاملة','فيديو أقل من دقيقة',()=>film('fazaa2')]];
+const NEWS=[['شوف الجديد','ذاكر مع خويك وتحداه، فيديو 28 ثانية',()=>film(),'fazaa-3d'],
+ ['ذاكر مع خويك','مكالمة صوت، وتشوف صفحته وهو يذاكر','#study','ad/study'],
+ ['تحدي صديقك','نفس السؤال لكم الاثنين، ومعكم مايك','#duel','ad/duel'],
+ ['قوانين الكيمياء محلولة','كل قانون ومسألة خطوة خطوة','#chem-laws','ad/laws'],
+ ['ملخص الكفايات واختباراتها','الوحدات الخمس في ملخص واحد','#kif-sum','ad/kif'],
+ ['تقلص تحديد الأحياء','صار عليك مراجعة الفصل بس. نزّل الـPDF من جديد','#bio-spec','ad/bio'],
+ ['تحديد الإنجليزي النهائي','ذاكر منه بس. نزّل الـPDF من جديد','#eng-spec','ad/eng'],
+ ['تحديد الفيزياء الجديد','نزّل الـPDF من جديد','#phys','ad/phys'],
+ ['شوف المميزات كاملة','فيديو أقل من دقيقة',()=>film('fazaa2'),'fazaa2']];
 export function ads(){
  let i=0,iv=0;const n=NEWS.length,num=el('span',{class:'num',dir:'ltr'}),
-  all=NEWS.map(([t,p,h])=>{const c=[el('b',{},t),el('span',{},p)],f=typeof h==='function';if(f)c.push(el('i',{html:ICON.play}));return f?el('button',{class:'slide vid',onclick:h},c):el('a',{class:'slide',href:h},c)});
+  all=NEWS.map(([t,p,h,pic])=>{const c=[el('b',{},t),el('span',{},p)];if(document.documentElement.dataset.dev)c.push(el('span',{class:'shot','aria-hidden':'true'},el('img',{src:`data/${pic}.webp`,alt:'',loading:'lazy'})));const f=typeof h==='function';if(f)c.push(el('i',{html:ICON.play}));return f?el('button',{class:'slide vid',onclick:h},c):el('a',{class:'slide',href:h},c)});
  const show=k=>{i=(k+n)%n;all.forEach((a,j)=>{a.classList.toggle('on',j===i);a.inert=j!==i});num.textContent=`${i+1} / ${n}`},stop=()=>{clearInterval(iv);iv=0},by=d=>()=>{stop();show(i+d)};
  const box=el('section',{class:'ads','aria-label':'الجديد'},el('div',{class:'slides'},all),el('div',{class:'turn'},el('button',{'aria-label':'الإعلان السابق',class:'prev',html:ICON.go,onclick:by(-1)}),num,el('button',{'aria-label':'الإعلان التالي',html:ICON.go,onclick:by(1)})));
  show(0);
