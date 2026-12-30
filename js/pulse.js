@@ -3,6 +3,7 @@ import{el,store,count}from'./util.js';
 import{api}from'./api.js';
 import{ICON}from'./icons.js';
 import{subject}from'./subjects.js';
+import{sfx}from'./sfx.js';
 export const S={duels:[],study:null,streak:null,at:0,busy:false};
 const subs=new Set(),gone=new Set();let bar=null,who=null,busy=false,last=0;
 export const watch=f=>{subs.add(f);f(S);return()=>subs.delete(f)};
@@ -11,7 +12,7 @@ export const link=id=>'#duel-'+id.replaceAll('-','');
 export async function beat(){
  const me=api.me();if(who!==me?.id){who=me?.id;S.duels=[];S.study=null;S.streak=null;show()}
  if(!me||!api.pulse||busy||document.hidden&&Date.now()-last<55e3)return;busy=true;last=Date.now();
- try{const r=await api.pulse();if(r.ok&&api.me()?.id===who){const old=new Set(S.duels.map(d=>d.id+d.kind));const ringing=r.study?.kind==='ask'&&r.study.id!==S.study?.id;S.duels=r.duels;S.study=r.study||null;S.streak=r.streak;S.at=Date.now();if(ringing||r.duels.some(d=>!old.has(d.id+d.kind)))navigator.vibrate?.([120,60,120]);show()}}catch(e){}
+ try{const r=await api.pulse();if(r.ok&&api.me()?.id===who){const old=new Set(S.duels.map(d=>d.id+d.kind));const ringing=r.study?.kind==='ask'&&r.study.id!==S.study?.id;S.duels=r.duels;S.study=r.study||null;S.streak=r.streak;S.at=Date.now();const fresh=r.duels.some(d=>!old.has(d.id+d.kind));if(fresh)sfx('note');if(ringing||fresh)navigator.vibrate?.([120,60,120]);show()}}catch(e){}
  busy=false}
 // الإشعار يطلع فوق أي صفحة، إلا وأنت تلعب
 export function show(){

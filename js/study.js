@@ -20,7 +20,7 @@ document.addEventListener('securitypolicyviolation',e=>{if(/^(frame|child)-src/.
 export function player(id,title,by,extra,at=0,now=false){
  const url='https://youtu.be/'+id+(at?'?t='+at:''),fr=el('div',{class:'fr'}),out=()=>{fr.replaceChildren(el('a',{class:'btn main out',href:url,target:'_blank',rel:'noopener'},'افتح المقطع في يوتيوب'))};
  const name=typeof title==='string'?(title?[title]:null):title;
- const run=()=>{if(blocked)return out();frames.add(out);fr.replaceChildren(el('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0${at?'&start='+at:''}`,title:'مقطع الشرح',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'}))};
+ const run=()=>{if(blocked)return out();frames.add(out);fr.replaceChildren(el('iframe',{src:`https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${at?'&start='+at:''}`,title:'مقطع الشرح',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'}))};
  if(now)run();else fr.append(el('img',{src:`https://i.ytimg.com/vi/${id}/hqdefault.jpg`,alt:'',loading:'lazy',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل المقطع',onclick:run}));
  return el('article',{class:'vid'},fr,name?el('h3',{},...name):null,el('p',{class:'muted small'},by?by+'، ':'',el('a',{href:url,target:'_blank',rel:'noopener'},'افتحه في يوتيوب')),extra)}
 

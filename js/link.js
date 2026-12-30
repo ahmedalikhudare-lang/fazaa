@@ -29,7 +29,7 @@ export function link(role,send,on){
    if(want){if(!mic){const m=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(dead||mic){m.getTracks().forEach(t=>t.stop());return}mic=m}}
    else{mic?.getTracks().forEach(t=>t.stop());mic=null}
    await tx?.sender.replaceTrack(track());out.play().catch(()=>{})},
-  hasMic:()=>!!mic,
+  hasMic:()=>!!mic,quiet(v){out.muted=v},
   say(m){if(dc?.readyState==='open')try{dc.send(JSON.stringify(m));return true}catch(e){}return false},
   // الملف الكبير ينرسل قطع، وما نزاحم النت لو هو بطيء
   async bin(m,buf){const c=dc;if(c?.readyState!=='open'||c.bufferedAmount>2e5)return false;for(let i=0;i<buf.byteLength;i+=CH){while(c.bufferedAmount>4e5){await new Promise(r=>setTimeout(r,60));if(c.readyState!=='open')return false}c.send(buf.slice(i,i+CH))}c.send(JSON.stringify({...m,t:'bin'}));return true},

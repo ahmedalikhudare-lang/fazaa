@@ -1,13 +1,15 @@
 // ذاكر مع خويك: مكالمة صوت تمشي معك في كل الصفحات، وتشوف صفحته في الموقع أو تروح معه
-import{el,toast}from'./util.js';
+import{el,toast,store}from'./util.js';
 import{api}from'./api.js';
 import{ICON}from'./icons.js';
 import*as pulse from'./pulse.js';
 import{link}from'./link.js';
-import{where,goTo,secret,snap,zip,unzip,screen}from'./mirror.js';
+import{where,goTo,anchor,secret,snap,zip,unzip,screen}from'./mirror.js';
+import{source,muted}from'./media.js';
+import{sfx,ring as bell,unring}from'./sfx.js';
 const WHY={later:'خويك مشغول. انتظر دقيقة وجرب.',busy:'اتصلت كثير. انتظر شوي.',friend:'ما لقينا هذا الحساب.',incall:'خويك في مكالمة ثانية الحين.',auth:'سجل دخولك أول.'};
 const can=()=>!!(self.RTCPeerConnection&&navigator.mediaDevices?.getUserMedia);
-let c=null,bar=null,ring=null;const no=new Set();
+let c=null,bar=null,ring=null,rung='';const no=new Set();
 const root=document.documentElement,mine=n=>n?.closest?.('.tog,.mirror,.call,#toast');
 
 export async function call(friend,name){
@@ -23,43 +25,44 @@ async function answer(s){
 
 function begin(id,name,role,st){
  const my=c={id,name,role,st,net:'join',his:null,here:true,known:'',share:true,follow:false,busy:false,at:0,sent:'',scr:null,watched:false,mic:'ask',began:false};
- my.L=link(role,s=>api.studyVoice(id,s),{state:s=>{if(c!==my)return;my.net=s;draw()},data:m=>c===my&&got(m),open(){if(c!==my)return;my.sent='';spot();if(my.scr)my.L.say({t:'watch',on:true})}});
+ my.L=link(role,s=>api.studyVoice(id,s),{state:s=>{if(c!==my)return;if(s==='live'&&!my.met){my.met=true;sfx('join')}my.net=s;draw()},data:m=>c===my&&got(m),open(){if(c!==my)return;my.sent='';spot();if(my.scr)my.L.say({t:'watch',on:true})}});
  my.L.mic(true).then(()=>{my.mic='on'},()=>{my.mic='no'}).finally(()=>c===my&&draw());
- build();draw();if(st==='on')go();poll();
+ build();draw();if(st==='on')go();poll();if(st==='ask')bell('calling');
  my.iv=setInterval(()=>{const gap=my.st==='ask'?1800:my.L.ready()?5000:1300;if(Date.now()-my.at>gap)poll();spot()},400);show()}
 function go(){if(c.began)return;c.began=true;if(c.role==='b')c.L.start().catch(()=>{})}
 export async function end(quiet,msg){
- const x=c;if(!x)return;c=null;clearInterval(x.iv);x.L.end();x.scr?.end();unwatch();bar?.remove();bar=null;root.style.removeProperty('--tog');root.classList.remove('intog');no.add(x.id);
+ const x=c;if(!x)return;c=null;clearInterval(x.iv);unring();sfx('end');x.L.end();x.scr?.end();unwatch();bar?.remove();bar=null;root.style.removeProperty('--tog');root.classList.remove('intog');no.add(x.id);
  if(msg)toast(msg);if(!quiet)await api.studyQuit(x.id).catch(()=>{})}
 
 async function poll(){
  const x=c;if(!x||x.busy)return;x.busy=true;x.at=Date.now();
  try{const r=await api.studyGet(x.id,x.known,here());if(c!==x)return;
   if(!r.ok||r.st==='end'||r.st==='no'){end(true,r.st==='no'?`${x.name} مشغول الحين.`:x.st==='ask'?`${x.name} ما رد.`:'انتهت المكالمة.');return}
-  if(r.st==='on'&&x.st!=='on'){x.st='on';navigator.vibrate?.(80);go()}
+  if(r.st==='on'&&x.st!=='on'){x.st='on';unring();navigator.vibrate?.(80);go()}
   if(r.st==='on'&&r.sigh!==x.known){x.known=r.sigh;if(r.sig)x.L.heard(r.sig)}
   x.here=r.here;if(!x.L.ready()&&r.pos)place(r.pos);draw()}catch(e){}finally{x.busy=false}}
 
 // ---- مكاني وصفحتي
 const here=()=>c.share||document.hidden?where():{off:1};
 function spot(){const x=c;if(!x||x.st!=='on'||!x.L.ready())return;const p=here(),s=JSON.stringify(p);if(s!==x.sent&&x.L.say({t:'pos',p}))x.sent=s}
-let mo=null,st=0,ys=0,prev='';
+let src=null,mo=null,st=0,ys=0,prev='';
 const later=()=>{if(!st)st=setTimeout(shoot,450)};
 async function shoot(){st=0;const x=c;if(!x?.watched||document.hidden)return;const o=x.share?snap():{off:'موقف الشير'},s=JSON.stringify(o);
  if(s!==prev){try{if(await x.L.bin({},await zip(o)))prev=s;else return later()}catch(e){console.error(e);return}}y()}
-const y=()=>{if(c?.watched)c.L.say({t:'y',y:Math.round(scrollY)})};
+const y=()=>{if(c?.watched)c.L.say({t:'y',y:anchor()})};
 const onscroll=()=>{if(!ys)ys=setTimeout(()=>{ys=0;y()},120)};
-function watch(){prev='';c.watched=true;draw();if(!mo){mo=new MutationObserver(l=>{if(l.some(r=>!mine(r.target.nodeType===1?r.target:r.target.parentElement)))later()});mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
+function watch(){prev='';c.watched=true;draw();src?.end();src=source(m=>{if(c?.watched)c.L.say({t:'med',m:c.share&&!document.hidden&&!secret()?m:null})});if(!mo){mo=new MutationObserver(l=>{if(l.some(r=>!mine(r.target.nodeType===1?r.target:r.target.parentElement)))later()});mo.observe(document.documentElement,{subtree:true,childList:true,attributes:true,characterData:true});
   addEventListener('scroll',onscroll,{passive:true,capture:true});addEventListener('input',later);addEventListener('resize',later)}later()}
-function unwatch(){if(c)c.watched=false;mo?.disconnect();mo=null;clearTimeout(st);st=0;removeEventListener('scroll',onscroll,{capture:true});removeEventListener('input',later);removeEventListener('resize',later)}
-document.addEventListener('visibilitychange',()=>{if(!c)return;spot();if(document.hidden){setFollow(false)}else{poll();if(c.watched)later()}});
+function unwatch(){if(c)c.watched=false;src?.end();src=null;mo?.disconnect();mo=null;clearTimeout(st);st=0;removeEventListener('scroll',onscroll,{capture:true});removeEventListener('input',later);removeEventListener('resize',later)}
+document.addEventListener('visibilitychange',()=>{if(!c)return;spot();src?.tell();if(document.hidden){setFollow(false)}else{poll();if(c.watched)later()}});
 
 // ---- صفحته عندي
 function got(m){
  if(m.t==='pos'&&m.p&&typeof m.p==='object')place(m.p);
  else if(m.t==='watch')m.on?watch():(unwatch(),draw());
- else if(m.t==='fol'){if(c.follow)setFollow(false);toast(`${c.name} يمشي معك.`)}
+ else if(m.t==='fol'){if(c.follow)setFollow(false);sfx('note');toast(`${c.name} يمشي معك.`)}
  else if(m.t==='y')c.scr?.scroll(m.y);
+ else if(m.t==='med')c.scr?.vid.put(c.his?.away||c.his?.off?null:m.m);
  else if(m.b&&c.scr){const x=c;unzip(m.b).then(o=>c===x&&x.scr?.put(o)).catch(e=>console.error(e))}}
 function place(p){c.his=p;c.scr?.away(p.away?`${c.name} طلع من الموقع، ووقف الشير.`:p.off?`${c.name} موقف الشير.`:null);draw();if(c.follow)walk()}
 const okHash=h=>typeof h==='string'&&/^(#[a-z0-9-]{0,79})?$/i.test(h),norm=h=>h==='#home'||h==='#'?'':h;
@@ -84,8 +87,11 @@ function build(){
  B.name=el('b',{});B.txt=el('span',{'aria-live':'polite'});B.dot=el('i',{class:'dot'});
  B.head=el('button',{class:'th','aria-expanded':'true',onclick:()=>{const f=bar.classList.toggle('fold');B.head.setAttribute('aria-expanded',String(!f));size()}},B.dot,el('span',{class:'tt'},B.name,B.txt),el('span',{class:'ar',html:ICON.go}));
  bar=el('section',{class:'tog','aria-label':'المكالمة'},B.head,B.row=el('div',{class:'tb'},
-  b('mic','mic',async()=>{B.mic.disabled=true;const x=c;if(x.L.hasMic()){await x.L.mic(false).catch(()=>{});x.mic='off'}else try{await x.L.mic(true);x.mic='on'}catch(e){x.mic='no';toast('المتصفح ما سمح بالمايك. اسمح له من إعدادات الموقع.')}if(c===x)draw()}),
-  b('see','eye',open),b('fol','walk',()=>setFollow(!c.follow)),b('share','share',()=>{c.share=!c.share;prev='';spot();if(c.watched)later();draw()}),b('end','hang',()=>end())),
+  b('mic','mic',async()=>{B.mic.disabled=true;const x=c;if(x.L.hasMic()){await x.L.mic(false).catch(()=>{});x.mic='off';sfx('mute')}else try{await x.L.mic(true);x.mic='on';sfx('unmute')}catch(e){x.mic='no';toast('المتصفح ما سمح بالمايك. اسمح له من إعدادات الموقع.')}if(c===x)draw()}),
+  b('see','eye',open),b('fol','walk',()=>setFollow(!c.follow)),b('share','share',()=>{B.set.hidden=!B.set.hidden;draw()}),b('end','hang',()=>end())),
+  B.set=el('div',{class:'tset',hidden:true},B.him=el('button',{role:'switch',onclick:()=>{c.deaf=!c.deaf;c.L.quiet(c.deaf);sfx(c.deaf?'mute':'unmute');draw()}},el('span',{},'صوت خويك',el('small',{},'طفّه وما تسمع مايكه')),el('i',{})),
+   B.mute=el('button',{role:'switch',onclick:()=>{const v=!muted();store.set('fz-share-mute',v?1:0);c.scr?.vid.set(v);sfx(v?'mute':'unmute');draw()}},el('span',{},'صوت الشير',el('small',{},'صوت المقاطع اللي يشوفها خويك')),el('i',{})),
+   B.mine=el('button',{role:'switch',onclick:()=>{c.share=!c.share;prev='';spot();src?.tell();if(c.watched)later();draw()}},el('span',{},'خويك يشوف صفحتي',el('small',{},'طفّه وتبقى المكالمة شغالة')),el('i',{}))),
   B.again=el('button',{class:'main ag',hidden:true,onclick:()=>c.L.retry()},'جرب الاتصال مرة ثانية'));
  document.body.append(bar);root.classList.add('intog');new ResizeObserver(size).observe(bar)}
 const size=()=>bar&&root.style.setProperty('--tog',bar.offsetHeight+'px');
@@ -93,16 +99,16 @@ const label=(n,t,on)=>{n.querySelector('span').textContent=t;if(on!=null)n.setAt
 function draw(){
  if(!c||!bar)return;const x=c,p=x.his,live=x.net==='live',gone=p?.away||!x.here;
  B.name.textContent=x.st==='ask'?`نتصل على ${x.name}`:x.name;B.dot.className='dot '+(x.st==='ask'?'w':gone?'o':live?'g':'w');
- B.txt.textContent=x.st==='ask'?'يطلع له الاتصال لو هو داخل الموقع.':x.net==='fail'?'ما اتصل الصوت بين الشبكتين. جربوا الواي فاي.':gone?'طلع من الموقع، ووقف الشير':!live?'نوصل الصوت بينكم':x.follow?`تمشي معه: ${p?.p||''}`:p?.off?'موقف الشير':p?.p||'معك';
+ B.txt.textContent=x.st==='ask'?'يطلع له الاتصال لو هو داخل الموقع.':x.net==='fail'?'ما اتصل الصوت بين الشبكتين. جربوا الواي فاي.':gone?'طلع من الموقع، ووقف الشير':!live?'نوصل الصوت بينكم':!x.share?'شيرك طافي، ما يشوف صفحتك':x.follow?`تمشي معه: ${p?.p||''}`:p?.off?'موقف الشير':p?.p||'معك';
  B.again.hidden=x.net!=='fail'||x.st==='ask';B.mic.disabled=false;const on=x.st==='on';for(const k of['see','fol','share'])B[k].hidden=!on;
  label(B.mic,x.L.hasMic()?'المايك':'المايك طافي',x.L.hasMic());B.mic.classList.toggle('bad',!x.L.hasMic());label(B.see,x.scr?'اقفل صفحته':'شوف صفحته',!!x.scr);label(B.fol,x.follow?'وقف':'روح معه',x.follow);
- label(B.share,x.share?(x.watched?'يشوفك':'الشير شغال'):'الشير طافي',x.share);label(B.end,x.st==='ask'?'الغِ':'إنهاء');size()}
+ if(!on)B.set.hidden=true;label(B.share,'الإعدادات',!B.set.hidden);B.him.setAttribute('aria-checked',String(!x.deaf));B.mute.setAttribute('aria-checked',String(!muted()));B.mine.setAttribute('aria-checked',String(x.share));label(B.end,x.st==='ask'?'الغِ':'إنهاء');size()}
 
 // الاتصال اللي يوصلك
 export function show(){
- ring?.remove();ring=null;const s=pulse.S.study;if(!s||c||no.has(s.id)||pulse.S.busy)return;const on=s.kind==='on';
+ ring?.remove();ring=null;const s=pulse.S.study;if(!s||c||no.has(s.id)||pulse.S.busy){if(rung&&!c)unring();rung='';return}const on=s.kind==='on';if(on){if(rung)unring();rung=''}else if(rung!==s.id){rung=s.id;bell('incoming')}
  ring=el('div',{class:'call',role:'alert'},el('div',{},el('b',{},on?`مكالمتك مع ${s.name} شغالة`:`${s.name} يبغى يذاكر معك`),el('span',{},on?'ارجع وكملوا.':'مكالمة صوت، ويشوف صفحتك في فزعة بس.')),
-  el('div',{class:'row'},el('button',{class:'main',onclick:e=>{e.currentTarget.disabled=true;answer(s).finally(show)}},on?'ارجع للمكالمة':'رد'),el('button',{onclick:()=>{no.add(s.id);(on?api.studyQuit(s.id):api.studyReply(s.id,false)).catch(()=>{});show()}},on?'أنهِ المكالمة':'مو الحين')));
+  el('div',{class:'row'},el('button',{class:'main',onclick:e=>{e.currentTarget.disabled=true;unring();answer(s).finally(show)}},on?'ارجع للمكالمة':'رد'),el('button',{onclick:()=>{no.add(s.id);(on?api.studyQuit(s.id):api.studyReply(s.id,false)).catch(()=>{});show()}},on?'أنهِ المكالمة':'مو الحين')));
  document.body.append(ring)}
 pulse.watch(()=>{if(c&&!api.me())end(true);show()});
 
