@@ -31,27 +31,27 @@ const MOVES=[
  ['.miss li',up(24),480,OUT,60]];
 const ALL=MOVES.map(m=>m[0]).join(','),WORDS='.hero h1,.hero .txt p,.head h1,.quiz .q,.score+p,.boss h2,.item>div>h2,.bar2 h2,.cname h3,.tile.big>b,.choose .pq,.page>h1';
 const LIVE=/^#(chat|duel|study|pomodoro|admin|board)/;
-let hot=performance.now()+6000,start=0,tapped=null;const done=new WeakSet();
+let keep=false,hot=performance.now()+6000,start=0,tapped=null;const done=new WeakSet();
 const wait=()=>Math.max(0,start-performance.now());
 // اللي تحت الشاشة ينتظر لين توصله
 const eye=new IntersectionObserver(a=>{let i=0;for(const e of a)if(e.isIntersecting){eye.unobserve(e.target);const x=e.target._mo;if(x){x.effect.updateTiming({delay:Math.min(i++,9)*x._gap});x.play();e.target._mo=null}}});
-function words(h){if(done.has(h))return;done.add(h);let i=0;
+function words(h){if(done.has(h))return;done.add(h);if(keep&&h.closest('.head'))return;let i=0;
  const walk=n=>{for(const c of[...n.childNodes])if(c.nodeType===3&&c.data.trim())c.replaceWith(...c.data.split(/(\s+)/).filter(Boolean).map(t=>t.trim()?el('span',{class:'w'},t):t));else if(c.nodeType===1&&!c.matches('bdi,sub,sup,mark,.w,svg'))walk(c)};
  walk(h);h.querySelectorAll('.w').forEach(w=>w.animate([{opacity:0,transform:'translate(-.7em,.7em) rotate(6deg)'},{opacity:1,transform:'none'}],{duration:560,delay:wait()+Math.min(i++,14)*48,easing:OUT,fill:'backwards'}));}
 // «فزعة» بس تمتد شوي، وباقي الكلمات تنكشف من اليمين كأنها تنكتب
 const size=w=>parseFloat(getComputedStyle(w).fontSize);
 function stretch(w,ms){const k=el('span',{class:'kx'},'ـ'.repeat(6)),px=size(w)*.62;w.replaceChildren('فزع\u200D',k,'\u200Dة');k.animate([{width:'0px',offset:0},{width:'0px',offset:.2},{width:px+'px',offset:.8},{width:px+'px',offset:1}],{duration:ms,easing:'cubic-bezier(.4,0,.2,1)',fill:'both'})}
 const write=(w,ms,delay=0)=>w.animate([{clipPath:'inset(-30% -10% -30% 110%)'},{clipPath:'inset(-30% -10% -30% -10%)'}],{duration:ms,delay,easing:'cubic-bezier(.5,0,.2,1)',fill:'backwards'});
-function enter(root){sketch(root);const now=performance.now();if(now>hot)return;const all=[...(root.matches(ALL)?[root]:[]),...root.querySelectorAll(ALL)],n=new Map();
+function enter(root){if(root.matches('.pod'))blaze(root);root.querySelectorAll('.pod').forEach(blaze);sketch(root);const now=performance.now();if(now>hot)return;const all=[...(root.matches(ALL)?[root]:[]),...root.querySelectorAll(ALL)],n=new Map();
   // الأزرار اللي ضغط منها ما تعيد حركتها
  const same=tapped?.matches('.pk.it button')?'.pk button':tapped?.matches('.pk.md button')?'.pk.md button':tapped?.matches('.units button')?'.units button':'';
  for(const h of[...(root.matches(WORDS)?[root]:[]),...root.querySelectorAll(WORDS)])words(h);
- for(const e of all.slice(0,400)){if(done.has(e)||same&&e.matches(same))continue;const m=MOVES.find(m=>e.matches(m[0]));if(!m)continue;done.add(e);const[,f,ms,ease,gap]=m,r=e.getBoundingClientRect(),near=r.width&&r.top<innerHeight&&r.bottom>0&&!e.closest('details:not([open])');
+ for(const e of all.slice(0,400)){if(done.has(e)||same&&e.matches(same))continue;const m=MOVES.find(m=>e.matches(m[0]));if(!m)continue;done.add(e);if(keep&&e.matches('.tabs a'))continue;const[,f,ms,ease,gap]=m,r=e.getBoundingClientRect(),near=r.width&&r.top<innerHeight&&r.bottom>0&&!e.closest('details:not([open])');
   if(near){const i=n.get(m)||0;n.set(m,i+1);e.animate(f,{duration:ms,easing:ease,delay:wait()+Math.min(i,12)*gap,fill:'backwards'})}
   else{const x=e.animate(f,{duration:ms,easing:ease,fill:'backwards'});x.pause();x._gap=gap;e._mo=x;eye.observe(e)}}}
 // رسمة المادة: ترسم نفسها من الصفر في مكانها، وبعدها تعيش. ما نحرك إلا اللي داخل الرسمة عشان ما يتغير مكانها
 const NS='http://www.w3.org/2000/svg',S=(t,a)=>{const n=document.createElementNS(NS,t);for(const k in a)n.setAttribute(k,a[k]);return n},set=(n,a)=>{for(const k in a)n.setAttribute(k,a[k])};
-const inview=new IntersectionObserver(a=>a.forEach(e=>e.target._on=e.isIntersecting)),alive=new Set();let ticking=false;
+const inview=new IntersectionObserver(a=>a.forEach(e=>e.target._on=e.isIntersecting)),alive=new Set(),born={};let ticking=false;
 const TICK={
  math(g){const[d]=g.querySelectorAll('circle'),l=g.querySelector('path[stroke-dasharray]');return t=>{const x=3.1*Math.sin(t*.8+Math.asin(2/3.1)),X=100+20*x,Y=160-7*x*x,m=Math.hypot(20,14*x),u=20/m*50,v=-14*x/m*50;set(d,{cx:X,cy:Y});set(l,{d:`M${X-u} ${Y-v}L${X+u} ${Y+v}`})}},
  phys(g){const c=[...g.querySelectorAll('circle')],o=c.map(n=>+n.getAttribute('opacity')),b=S('circle',{r:9.5,fill:'currentColor'}),w=S('path',{fill:'none',stroke:'currentColor','stroke-width':3.4,'stroke-linecap':'round','stroke-linejoin':'round'});g.append(w,b);
@@ -65,12 +65,24 @@ const TICK={
  eng(g){const T=[...g.querySelectorAll('text')],b=T.map(x=>x.getBBox()),c=S('path',{stroke:'#ffe14d','stroke-width':4,'stroke-linecap':'round'});g.append(c);return t=>{const k=t<0?1:(t+7)%8.5,p=[Math.min(1,k/1.3),Math.max(0,Math.min(1,(k-1.4)/1.3))],i=k<1.35?0:1,q=b[i];T.forEach((x,j)=>{x.style.clipPath=p[j]<1?`inset(-20% ${100-p[j]*100}% -20% 0)`:''});const X=q.x+q.width*p[i]+3;set(c,{d:`M${X} ${q.y+12}V${q.y+q.height-10}`,opacity:k>2.8&&(t*2|0)%2?0:1})}}};
 function loop(){const now=performance.now(),call=document.querySelector('.tb');for(const a of alive){if(!a.g.isConnected){alive.delete(a);inview.unobserve(a.g);continue}if(now<a.at||!a.g._on||call)continue;if(!a.f)a.f=TICK[a.s](a.g);a.f((now-a.at)/1000)}if(alive.size)requestAnimationFrame(loop);else ticking=false}
 function sketch(box){const list=[...box.querySelectorAll('.book .cover>svg,.head .pic>svg')];list.forEach((g,n)=>{if(done.has(g))return;done.add(g);const s=g.closest('[data-s]')?.dataset.s;if(!TICK[s])return;
+  // نفس المادة: الرسمة تكمل من مكانها وما تعيد نفسها
+  if(keep&&born[s]&&!g.closest('.book')){inview.observe(g);g._on=true;alive.add({g,s,at:born[s]});return}
   const at=wait()+(g.closest('.book')?260+n*75:120),kids=[...g.querySelectorAll('path,circle,rect,ellipse,text')].filter(e=>!e.closest('clipPath')),main=kids.filter(e=>+(e.getAttribute('stroke-width')||9)>1&&e.tagName!=='rect'),thin=kids.filter(e=>!main.includes(e)),go=(e,f,duration,d,easing='cubic-bezier(.45,0,.15,1)')=>e.animate(f,{duration,delay:at+d,easing,fill:'backwards'});
   const pen=(e,ms,d)=>{const L=e.getTotalLength()+4;go(e,[{strokeDasharray:`${L} ${L}`,strokeDashoffset:L,opacity:0},{opacity:e.getAttribute('opacity')??1,offset:.06},{strokeDasharray:`${L} ${L}`,strokeDashoffset:0}],ms,d)},pop=(e,d)=>go(e,[{scale:'0'},{scale:'1'}],420,d,POP);
   thin.forEach((e,i)=>e.tagName==='rect'?pop(e,i*7):pen(e,520,i*26));const base=thin.length?260:0,step=Math.min(210,1300/Math.max(1,main.length));
   main.forEach((e,i)=>{const d=base+i*step;if(e.tagName==='text')go(e,[{clipPath:s==='kif'?'inset(-20% 0 -20% 100%)':'inset(-20% 100% -20% 0)'},{clipPath:'inset(-20% 0 -20% 0)'}],900,d);
    else if(e.tagName==='circle'||e.getAttribute('fill')==='currentColor')pop(e,d+240);else if(e.hasAttribute('stroke-dasharray'))go(e,[{opacity:0},{opacity:e.getAttribute('opacity')??1}],500,d);else pen(e,950,d)});
-  inview.observe(g);alive.add({g,s,at:performance.now()+at+base+main.length*step+900})});if(alive.size&&!ticking){ticking=true;requestAnimationFrame(loop)}}
+  inview.observe(g);const live=performance.now()+at+base+main.length*step+900;if(!g.closest('.book'))born[s]=live;alive.add({g,s,at:live})});if(alive.size&&!ticking){ticking=true;requestAnimationFrame(loop)}}
+// لهب مستمر فوق كتب الثلاثة الأوائل: الأول ذهبي قوي، والثاني أهدى، والثالث خفيف
+const FIRE=[{h:104,n:9,v:1,ink:['#ff8a00','#ffb300','#ffe14d','#fffbd6'],bits:9},{h:58,n:8,v:.8,ink:['#f07a1c','#ffa733','#ffd98a'],bits:3},{h:32,n:8,v:.62,ink:['#d9692a','#f29a55'],bits:0}];
+function blaze(ol){if(done.has(ol))return;done.add(ol);const all=[...ol.children].slice(0,3).map((li,i)=>{const f=FIRE[i],c=el('canvas',{class:'fire','aria-hidden':'true'});li.append(c);inview.observe(li);return{li,f,c,g:c.getContext('2d'),st:li.querySelector('.st'),w:0}});
+ const draw=now=>{if(!ol.isConnected){all.forEach(a=>inview.unobserve(a.li));return}requestAnimationFrame(draw);if(document.querySelector('.tb'))return;const t=now/1000;
+  for(const a of all){if(!a.li._on)continue;const{f,g,c}=a,w=a.st.offsetWidth+16,h=f.h+16,r=Math.min(2,devicePixelRatio||1);if(a.w!==w||a.r!==r){a.w=w;a.r=r;c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px'}c.style.top=a.st.offsetTop-f.h+'px';
+   g.setTransform(r,0,0,r,0,0);g.clearRect(0,0,w,h);const y0=h,q=f.ink.length;
+   f.ink.forEach((ink,l)=>{const k=1-l/q*.78,W=w-46-l*w*.08;g.fillStyle=ink;for(let i=0;i<f.n;i++){const u=(i+.5)/f.n,x=(w-W)/2+u*W,p=i*2.4+l*.9,s=f.v,z=.5+.5*Math.sin(t*5.3*s+p)*Math.sin(t*3.1*s+p*1.7),H=16+(f.h-4)*k*(.5+.5*z)*(.72+.28*Math.sin(u*Math.PI)),b=W/f.n*(.95-l*.08),d=Math.sin(t*4*s+p)*b*.45;
+     g.beginPath();g.moveTo(x-b,y0);g.bezierCurveTo(x-b*1.15,y0-H*.45,x-b*.15+d*.4,y0-H*.55,x+d,y0-H);g.bezierCurveTo(x+b*.35+d*.3,y0-H*.62,x+b*1.2,y0-H*.4,x+b,y0);g.fill()}});
+   for(let i=0;i<f.bits;i++){const k=(t*(.45+i%3*.12)+i*.37)%1,x=w*(.1+.8*((i*.618)%1))+Math.sin(t*3+i)*7;g.globalAlpha=Math.min(1,(1-k)*2);g.fillStyle=f.ink[1+i%2];g.beginPath();g.arc(x,h-14-(f.h-6)*k,2.6*(1-k*.5),0,7);g.fill()}g.globalAlpha=1}};
+ requestAnimationFrame(draw)}
 // قصاصات بألوان أقلام التظليل
 const INK=['#ffe14d','#4dffa0','#ff8fc7','#6cc8ff','#ffb14d'];
 function burst(x,y,n=22,far=150){for(let i=0;i<n;i++){const a=Math.PI*2*i/n+Math.random(),d=far*(.45+Math.random()*.7),b=el('i',{class:'bit',style:`left:${x}px;top:${y}px;width:${7+Math.random()*9}px;height:${4+Math.random()*4}px;background:${INK[i%5]}`});document.body.append(b);
@@ -93,11 +105,15 @@ if(matchMedia('(hover:hover)').matches){let on=null;view.addEventListener('point
 
 // شريط بسيط يمسح الشاشة بين الصفحات، ولونه لون القسم اللي تدخله
 const NAVY='#16213e',TINT={home:'#ffe14d',bio:'#0c7a48',chem:'#6a32c9',phys:'#c8440c',math:'#1b55e2',kif:'#a01d3b',eng:'#0a7584',duel:'#ffe14d',study:'#1b45c4',chat:'#4dffa0',board:'#ffb14d',pomodoro:'#ff8fc7',account:'#6cc8ff',admin:NAVY};
-const root=document.documentElement;let cur=null;
-addEventListener('hashchange',e=>{if(tapped?.matches('.pk button,.units button'))tapped=null;hot=performance.now()+(LIVE.test(location.hash)?1500:6500);if(e._mo||!VT||document.hidden)return;
- e.stopImmediatePropagation();const pen=el('i',{class:'pen',style:`background:${TINT[location.hash.slice(1).split('-')[0]]||TINT.home}`});root.classList.add('wipe');
- const t=cur=document.startViewTransition(()=>{document.querySelectorAll('.pen').forEach(p=>p.remove());start=performance.now()+260;const n=new HashChangeEvent('hashchange',{oldURL:e.oldURL,newURL:e.newURL});n._mo=1;dispatchEvent(n);document.body.append(pen)});
- t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{pen.remove();if(cur===t)root.classList.remove('wipe')})},true);
+const root=document.documentElement;let cur=null,here=location.hash.slice(1).split('-');
+addEventListener('hashchange',e=>{if(tapped?.matches('.pk button,.units button'))tapped=null;if(e._mo)return;
+ const to=location.hash.slice(1).split('-'),whole=q=>!/^(run|learn|pairs)$/.test(q||''),head=view.querySelector('.head'),line=view.querySelector('.tabs')?.getBoundingClientRect().bottom||0;
+ keep=!!TICK[to[0]]&&to[0]===here[0]&&whole(to[1])&&whole(here[1])&&!!head;here=to;
+ hot=performance.now()+(LIVE.test(location.hash)?1500:6500);if(!VT||document.hidden)return;
+ // بين تبويبات المادة: رأس المادة ثابت، والشريط يمسح اللي تحته بس
+ e.stopImmediatePropagation();const fix=keep&&line>80,top=fix?line:0,pen=el('i',{class:'pen',style:`top:${top}px;background:${TINT[to[0]]||TINT.home}`});root.style.setProperty('--pt',top+'px');root.classList.add('wipe');root.classList.toggle('stay',fix);
+ const t=cur=document.startViewTransition(async()=>{document.querySelectorAll('.pen').forEach(p=>p.remove());start=performance.now()+(keep?60:170);const n=new HashChangeEvent('hashchange',{oldURL:e.oldURL,newURL:e.newURL});n._mo=1;dispatchEvent(n);document.body.append(pen);if(keep)for(let k=0;k<20&&!view.querySelector('.head');k++)await new Promise(r=>setTimeout(r,8))});
+ t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{pen.remove();if(cur===t)root.classList.remove('wipe','stay')})},true);
 
 // الليل والنهار: الشمس تنزل والقمر يطلع، ومعهم الكلمة تمتد
 let dusk=false;
