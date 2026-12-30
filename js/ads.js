@@ -24,7 +24,7 @@ const NEWS=[['شوف الجديد','ذاكر مع خويك وتحداه، فيد
  ['شوف المميزات كاملة','فيديو أقل من دقيقة',()=>film('fazaa2'),'ad/film2']];
 export function ads(){
  let i=0,iv=0;const n=NEWS.length,num=el('span',{class:'num',dir:'ltr'}),
-  all=NEWS.map(([t,p,h,pic])=>{const c=[el('b',{},t),el('span',{},p)];if(document.documentElement.dataset.dev)c.push(el('span',{class:'shot','aria-hidden':'true'},el('img',{src:`data/${pic}.webp`,alt:'',loading:'lazy'})));const f=typeof h==='function';if(f)c.push(el('i',{html:ICON.play}));return f?el('button',{class:'slide vid',onclick:h},c):el('a',{class:'slide',href:h},c)});
+  all=NEWS.map(([t,p,h,pic])=>{const c=[el('b',{},t),el('span',{},p)];c.push(el('span',{class:'shot','aria-hidden':'true'},el('img',{src:`data/${pic}.webp`,alt:'',loading:'lazy'})));const f=typeof h==='function';if(f)c.push(el('i',{html:ICON.play}));return f?el('button',{class:'slide vid',onclick:h},c):el('a',{class:'slide',href:h},c)});
  const show=k=>{i=(k+n)%n;all.forEach((a,j)=>{a.classList.toggle('on',j===i);a.inert=j!==i});num.textContent=`${i+1} / ${n}`},stop=()=>{clearInterval(iv);iv=0},by=d=>()=>{stop();show(i+d)};
  const box=el('section',{class:'ads','aria-label':'الجديد'},el('div',{class:'slides'},all),el('div',{class:'turn'},el('button',{'aria-label':'الإعلان السابق',class:'prev',html:ICON.go,onclick:by(-1)}),num,el('button',{'aria-label':'الإعلان التالي',html:ICON.go,onclick:by(1)})));
  show(0);

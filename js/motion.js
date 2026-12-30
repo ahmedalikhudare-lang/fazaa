@@ -1,14 +1,12 @@
-// حركات نسخة المطور: تراقب الصفحة وتحرك اللي يدخلها، بدون ما تلمس كود الموقع
+// حركات الموقع: تراقب الصفحة وتحرك اللي يدخلها، بدون ما تلمس كود الموقع
 import{el}from'./util.js';
 import{api,isAdmin}from'./api.js';
-// غير الأدمن يروح للموقع المنشور على نفس الصفحة
-const pub=()=>'index.html'+location.hash,gate=()=>{if(api.me()&&!isAdmin())location.replace(pub())};
-gate();api.onme(gate);
+const DEV=/\/dev\.html$/.test(location.pathname);
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,view=document.querySelector('#view'),VT=!calm&&!!document.startViewTransition;
-const go=el('a',{href:'index.html'},'شوف المنشورة');go.onpointerdown=go.onfocus=()=>{go.href=pub()};go.onclick=()=>{go.href=pub()};
-document.body.append(el('div',{class:'devbar'},calm?'نسخة المطور، وجهازك موقف الحركات':'نسخة المطور',go));
-
-document.documentElement.dataset.dev=1;
+if(DEV){// نسخة المطور للتجارب، وغير الأدمن يروح للموقع المنشور على نفس الصفحة
+ const pub=()=>'index.html'+location.hash,gate=()=>{if(api.me()&&!isAdmin())location.replace(pub())};gate();api.onme(gate);
+ const go=el('a',{href:'index.html'},'شوف المنشورة');go.onpointerdown=go.onfocus=go.onclick=()=>{go.href=pub()};
+ document.body.append(el('div',{class:'devbar'},calm?'نسخة المطور، وجهازك موقف الحركات':'نسخة المطور',go));document.documentElement.dataset.dev=1}
 if(!calm){
 const OUT='cubic-bezier(.16,1,.3,1)',POP='cubic-bezier(.2,1.5,.4,1)';
 const up=(y=34)=>[{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}];
@@ -135,5 +133,5 @@ function intro(){const word=el('span',{class:'w'},'فزعة'),name=el('b',{},wor
  bg.animate([{opacity:1},{opacity:0}],{duration:1,delay:1720,fill:'forwards'});
  Promise.all(bars.map((b,i)=>b.animate([{transform:'translateY(101%)',easing:'cubic-bezier(.6,0,.2,1)'},{transform:'none',offset:.42},{transform:'none',offset:.56,easing:'cubic-bezier(.6,0,.2,1)'},{transform:'translateY(-101%)'}],{duration:950,delay:1080+i*55,fill:'both'}).finished)).then(()=>box.remove(),()=>{})}
 let seen=false;try{seen=sessionStorage.getItem('fz-intro');sessionStorage.setItem('fz-intro',1)}catch(e){}
-if(!seen)intro();document.querySelector('.devbar').append(el('button',{onclick:intro},'المقدمة'));
+if(!seen)intro();document.querySelector('.devbar')?.append(el('button',{onclick:intro},'المقدمة'));
 for(const n of view.children)enter(n)}
