@@ -8,7 +8,7 @@ export const left=()=>S.on?S.end-Date.now():S.left,total=()=>S.len[S.phase]*6e4;
 const subs=new Set();export const watch=f=>{subs.add(f);f();return()=>subs.delete(f)};
 let ac,lock;
 function sound(){try{ac=ac||new(self.AudioContext||self.webkitAudioContext)();ac.resume()}catch(e){}}
-function ring(){try{[660,880,1100].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.28;o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}try{navigator.vibrate([200,100,200])}catch(e){}}
+function ring(){try{[660,660,660].forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.7;o.frequency.value=f;g.gain.setValueAtTime(.22,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.5)})}catch(e){}try{navigator.vibrate([200,100,200])}catch(e){}}
 const awake=async on=>{try{if(on)lock=await navigator.wakeLock.request('screen');else{lock?.release();lock=null}}catch(e){}};
 function next(done){
  if(S.phase==='focus'){if(done){S.log[today()]=(S.log[today()]||0)+S.len.focus;focus(S.len.focus);S.round=S.round%4+1}S.phase=S.round===4&&done?'long':'short'}
