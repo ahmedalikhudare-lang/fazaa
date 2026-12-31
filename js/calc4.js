@@ -49,6 +49,7 @@ export function calc4(it){
   el('div',{class:'rb ot-w'},el('ol',{},w.map(x=>H('li',x))),el('h4',{},'مثال'),H('p',q),ex.length?el('dl',{class:'c4'},ex.map(([x,y])=>el('div',{},H('dt',x),H('dd',y)))):null,el('p',{class:'c4-a'},'الجواب: ',H('b',a)),no?el('p',{},el('b',{},'انتبه: '),H('span',no)):null));
  const box=el('section',{class:'stack'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},`${all.length} فكرة، وهي كل أفكار الوحدة. ${n('y')} منها كلها بالآلة، و${n('h')} نصها، و${n('n')} ما تحتاج آلة أصلًا.`)),
   el('div',{class:'c4-t'},el('b',{},'السر كله في زر CALC'),el('p',{},'حط نفس الرقم في السؤال وفي الخيارات. اللي يطلع نفس الناتج هو الجواب. إذا تطابق خيارين، جرب رقم ثاني.')),
+  el('div',{class:'stack c4-l'},el('h3',{},'شوف الآلة تحلها قدامك'),el('video',{class:'c4-f',src:'data/calc4.mp4',poster:'data/calc4.webp',controls:true,playsinline:'',preload:'none','aria-label':'فيديو الوحدة الرابعة بالآلة'})),
   ...U.map(([k,t,l])=>el('div',{class:'stack c4-l'},el('h3',{class:'uname'},el('bdi',{dir:'ltr'},k),' '+t),...l.map(idea))),
   el('a',{class:'btn main',href:'#math-drill',style:'justify-self:start'},'تدرب عليها'),
   el('p',{class:'muted small'},'الطرق لآلة كاسيو فيها CALC، زي fx-991. وفي السؤال المقالي اكتب الخطوات، والآلة تتأكد لك من الجواب.'));

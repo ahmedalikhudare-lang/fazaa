@@ -4,6 +4,7 @@ import{json,fail}from'./study.js';
 import{lesson}from'./course.js';
 import{tx}from'./mx.js';
 import{OUT}from'./outside.js';
+import{hand}from'./hand.js';
 const LV={y:'فيه طريقة سحرية',h:'تنفع في نصه'};
 // y: تحل أغلب أسئلة الاختيارات. h: تحل جزء، والباقي بيدك
 const WAY={
@@ -22,10 +23,10 @@ export function out(it){
  const box=el('section',{class:'stack'});
  json(it.data.src).then(d=>{const L=d.chapters.flatMap(c=>c.l).filter(l=>OUT.includes(l.n)),y=L.filter(l=>WAY[l.n][0]==='y').length;
   const go=el('button',{class:'main',onclick:async()=>{go.disabled=true;try{const p=await import('./plan.js');await p.choose('math',v=>v.out);location.hash='#pomodoro'}catch(e){console.error(e);go.disabled=false}}},'ذاكرها بالمؤقت');
-  const one=(l,i)=>{const[k,w,no,ex]=WAY[l.n],seat=el('div',{class:'ot-v'});let made=false;
+  const one=l=>{const[k,w,no,ex]=WAY[l.n],seat=el('div',{class:'ot-v'});let made=false;
    const n=el('details',{class:'rule ot',ontoggle:()=>{if(n.open&&!made){made=true;seat.append(lesson(l,'a'))}}},el('summary',{},el('span',{class:'ar'},el('bdi',{dir:'ltr'},l.n),' ',l.t),el('span',{class:'ot-k '+k},LV[k])),
     el('div',{class:'rb ot-b'},seat,el('div',{class:'ot-w'},el('h4',{},'بالآلة'),el('ul',{},w.map(x=>el('li',{html:tx(x)}))),el('h4',{},'مثال'),el('p',{html:tx(ex)}),el('h4',{},'الآلة ما تكفي هنا'),el('p',{html:tx(no)}))));
-   if(!i)n.open=true;return n};
-  box.append(el('div',{},el('h2',{},it.title),el('p',{class:'muted'},`${L.length} درس. ${y} منها لها طريقة سحرية في أسئلة الاختيارات، والباقي الآلة تساعدك في نصها.`)),go,...L.map(one),
+   return n};
+  box.append(el('h2',{},it.title),hand(),el('div',{},el('h3',{},'مقاطع الدروس'),el('p',{class:'muted'},`${L.length} درس. ${y} منها لها طريقة سحرية في أسئلة الاختيارات، والباقي الآلة تساعدك في نصها.`)),go,...L.map(one),
    el('p',{class:'muted small'},'الطرق لآلة كاسيو فيها CALC و EQN، زي fx-991. ابدأ بمقطع العنبري لأنه أسرع، وإذا ما فهمت شف الحربي.'))}).catch(e=>{console.error(e);box.append(fail())});
  return box}
