@@ -11,6 +11,8 @@ export function el(tag,props,...kids){
   else n.setAttribute(k,v===true?'':v)}
  n.append(...kids.flat(3).filter(x=>x!=null&&x!==false));
  return n}
+// نسخة المطور (dev.html): أشياء يجربها الأدمن قبل لا تنزل للطلاب
+export const DEV=/\/dev\.html$/.test(location.pathname);
 export const $=s=>document.querySelector(s);
 export const store={
  get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},

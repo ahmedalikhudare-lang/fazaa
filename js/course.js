@@ -6,13 +6,13 @@ const WHO=[['h','محمد الحربي','الحربي، كامل'],['a','علي 
 const mins=list=>Math.round(list.reduce((n,t)=>{const p=t.split(':').map(Number);return n+(p.length>2?p[0]*60+p[1]:p[0])+p.at(-1)/60},0));
 const M=n=>count(n,'دقيقة','دقيقتين','دقايق','دقيقة');
 
-function lesson(l){
+export function lesson(l,first='h'){
  const box=el('div',{class:'les'});
  (function show(k,move){
   const[id,len]=l[k],by=WHO.find(w=>w[0]===k)[1];
   const pick=el('div',{class:'pick',role:'group','aria-label':'مقاطع '+l.t},WHO.map(([w,,t])=>el('button',{'aria-pressed':String(w===k),onclick:()=>{if(w!==k)show(w,true)}},el('b',{},t),el('span',{},l[w][1]))));
   box.replaceChildren(player(id,[el('bdi',{class:'ln',dir:'ltr'},l.n),l.t],`${by}، ${len}، صفحة ${l.p} في الكتاب`,pick));
-  if(move)pick.querySelector('[aria-pressed=true]').focus()})('h');
+  if(move)pick.querySelector('[aria-pressed=true]').focus()})(first);
  return box}
 
 export function course(it,t){

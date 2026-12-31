@@ -1,5 +1,5 @@
 import{SITE}from'./config.js';
-import{el,$,mmss,count}from'./util.js';
+import{el,$,mmss,count,DEV}from'./util.js';
 import{ICON,LOGO}from'./icons.js';
 import{SUBJECTS,subject}from'./subjects.js';
 import{api,isAdmin}from'./api.js';
@@ -16,7 +16,7 @@ import*as duel from'./duel.js';
 import*as together from'./together.js';
 import{jadwal,coming}from'./jadwal.js';
 import{ads}from'./ads.js';
-const root=document.documentElement,view=$('#view');
+const root=document.documentElement,view=$('#view');if(DEV)import('./seen.js').catch(console.error);
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 const now=()=>location.hash.slice(1).split('-');
 let runLink,chatLink;

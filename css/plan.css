@@ -1,0 +1,23 @@
+/* خطة المذاكرة بالمقاطع، ودروس برا الحاسبة. تنزل في نسخة المطور بس */
+.pl-seat,.pl-box{width:min(100%,720px);display:grid;gap:14px;text-align:start}.pl-seat:empty{display:none}
+.pl-now{position:relative}.pl-seat h3,.pl-seat p{margin:0}
+.pl-rest{position:absolute;inset:0;z-index:2;border-radius:12px;background:var(--c);color:#fff;display:grid;align-content:center;justify-items:center;gap:8px;padding:12px;text-align:center}.pl-rest[hidden]{display:none}
+.pl-now:not(:has(.vid)){min-height:240px}
+.pl-rest>b{font:700 26px/1.3 FzD,Fz,serif}.pl-rest .pl-left{font-size:44px;font-variant-numeric:tabular-nums}.pl-rest button{background:#fff;color:#16213e}
+.pl-done{display:grid;gap:4px;padding:18px;border-radius:14px;background:var(--fill);text-align:center}.pl-done b{font-size:21px}
+.pl-pick,.pl-sum{display:grid;gap:12px}.pl-sum>*{margin:0}.pl-sum .main{justify-self:start;min-height:54px;padding-inline:28px;font-size:18px}
+.pl-g{background:var(--sheet);border:1.5px solid var(--line);border-radius:14px;overflow:clip}
+.pl-g summary{cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:13px 16px;font-weight:700;list-style:none}.pl-g summary::-webkit-details-marker{display:none}
+.pl-g ul,.pl-s,.pl-s ul{list-style:none;margin:0;padding:0}
+.pl-g li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:8px 16px;border-top:1px solid var(--line)}
+.pl-g label{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;flex:1;min-width:0;line-height:1.5}.pl-g input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--pen)}
+.pl-g small,.pl-s small{display:block;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.pl-g select{font:inherit;font-size:15px;min-height:44px;flex:none;width:118px;border-radius:10px;border:1.5px solid var(--line);background:var(--sheet);color:inherit;padding:0 8px}
+.pl-ok label{opacity:.6}
+.pl-s{display:grid;gap:8px}.pl-s>li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 16px;border-radius:12px;background:var(--fill)}.pl-s>li.on{box-shadow:inset 0 0 0 2px var(--pen)}
+.pl-s ul{grid-column:1/-1;display:grid;gap:6px;line-height:1.5}
+.ot summary{grid-template-columns:1fr;gap:6px}.ot-k{justify-self:start;font-size:14px;font-weight:700;padding:2px 12px;border-radius:99px;background:var(--fill);color:var(--ink,inherit)}.ot-k.y{background:var(--mark);color:light-dark(#16213e,#fff)}
+.rule.ot[open] .ot-k{background:#fff;color:#16213e}
+.ot-b{display:grid;gap:16px}.ot-v{max-width:640px}.ot-w h4{margin:12px 0 2px}.ot-w h4:first-child{margin-top:0}.ot-w p,.ot-w ul{margin:0;line-height:1.9}.ot-w ul{padding-inline-start:20px}
+@media(min-width:900px){.ot-b{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.pl-m>.pl-s{padding:0 10px 10px}

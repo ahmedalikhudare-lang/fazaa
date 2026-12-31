@@ -1,5 +1,5 @@
 // صفحة المادة: التحديد والشروحات والملخصات والتدريبات والاختبارات
-import{el,toast}from'./util.js';
+import{el,toast,DEV}from'./util.js';
 import{api,isAdmin}from'./api.js';
 import{KINDS,subject}from'./subjects.js';
 import*as quiz from'./quiz.js';
@@ -24,6 +24,8 @@ FIXED.push({id:'chem-quiz',subject:'chem',kind:'quiz',title:'اختبارات ا
 // ملخص الكفايات مدموج من ملخصات الطلاب، والاختبار مبني عليه
 FIXED.push({id:'kif-sum',subject:'kif',kind:'sum',title:'ملخص الكفايات كامل',visible:true,fixed:true,data:{src:'data/kif/sum.json',pick:'kif-quiz',by:'نفس ملخصات الطلاب الخمسة وأمثلتها، مرتبة في مكان واحد'}});
 FIXED.push({id:'kif-quiz',subject:'kif',kind:'quiz',title:'اختبار صفحات الملخص',visible:true,fixed:true,data:{src:'data/kif/quiz.json',note:'مبني على الملخص'}});
+// تجربة في نسخة المطور بس: دروس الرياضيات اللي ما تنحل كاملة بالآلة
+if(DEV)FIXED.push({id:'math-out',subject:'math',kind:'out',title:'دروس برا الحاسبة',visible:true,fixed:true,data:{src:'data/math/lessons.json'}});
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];
@@ -42,7 +44,7 @@ const video=t=>it=>{if(it.data.vid)return clip(it.data.vid,it.data.tk,it.title,i
 export const poolOf=all=>[...all.filter(i=>i.kind==='quiz'||i.data.plain||i.data.exam),...new Map(all.flatMap(i=>i.data.sets||[]).map(x=>[x.id,x])).values()];
 export{poolOf as pool};
 export async function page(root,id,part){
- const s=subject(id),kinds=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):KINDS;let all;
+ const s=subject(id),kinds=s.tabs?Object.entries(s.tabs).map(([k,v])=>({...KINDS.find(x=>x.id===k),...v})):DEV&&id==='math'?[...KINDS.slice(0,2),{id:'out',name:'برا الحاسبة'},...KINDS.slice(2)]:KINDS;let all;
  try{all=(await items()).filter(i=>i.subject===id)}catch(e){root.append(el('div',{class:'in page'},el('p',{class:'err'},'ما وصلنا للسيرفر. تأكد من النت وحدّث الصفحة.')));return}
  const pool=poolOf(all);
  if(part==='pairs')return exam.pairs(root,id);
@@ -54,6 +56,7 @@ export async function page(root,id,part){
  async function draw(){
   const mine=(await items()).filter(i=>i.subject===id&&i.kind===k.id),t=tools(draw);box.replaceChildren();
   if(!mine.length){box.append(el('div',{class:'empty'},el('p',{},k.empty),isAdmin()?el('a',{class:'btn main',href:'#admin'},'أضف '+k.one):k.id!=='spec'?el('a',{class:'btn',href:`#${id}-spec`},'شوف التحديدات'):el('a',{class:'btn',href:'#pomodoro'},'ذاكر بالبومودورو')));return}
+  if(k.id==='out')return box.append((await import('./out.js')).out(mine[0]));
   if(k.id==='quiz'){const[b,q]=[mine.filter(i=>i.data.book),mine.filter(i=>!i.data.book)],B=await quiz.boss(id,s.long,pool).catch(()=>null);if(B)box.append(B);box.append(...b.map(i=>exam.book(i,t,id)));if(q.length||!b.length)await quiz.list(box,q,id,t,pool);return}
   if(mine[0].data.exam)return quiz.list(box,mine,id,t,mine,k.id);
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');

@@ -1,8 +1,8 @@
 // المقطع اللي يشوفه خويك يشتغل عندك في نفس الثانية، من الموقع أو يوتيوب مباشرة
 import{el,store}from'./util.js';
 const YT='https://www.youtube-nocookie.com',FILE=/^data\/(vid\/)?[a-z0-9-]{1,40}\.mp4$/i,ID=/^[\w-]{11}$/;
-const ask=(f,o)=>f.contentWindow?.postMessage(JSON.stringify({...o,id:1,channel:'widget'}),YT),cmd=(f,func,...args)=>ask(f,{event:'command',func,args});
-const read=e=>{if(e.origin!==YT)return null;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data;return d&&typeof d==='object'?d:null}catch(x){return null}};
+export const ask=(f,o)=>f.contentWindow?.postMessage(JSON.stringify({...o,id:1,channel:'widget'}),YT),cmd=(f,func,...args)=>ask(f,{event:'command',func,args});
+export const read=e=>{if(e.origin!==YT)return null;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data;return d&&typeof d==='object'?d:null}catch(x){return null}};
 export const ytOf=f=>(f.getAttribute('src')||'').match(/^https:\/\/www\.youtube-nocookie\.com\/embed\/([\w-]{11})/)?.[1]||null;
 
 // ---- عند اللي يشوف المقطع: نعرف وين وصل
@@ -12,11 +12,11 @@ export function source(send){
  const now=()=>{
   if(!cur?.isConnected)cur=null;if(!cur)return null;
   if(cur.tagName==='VIDEO'){const s=cur.getAttribute('src')||'';return FILE.test(s)?{k:'v',s,t:+cur.currentTime.toFixed(2),on:!cur.paused&&!cur.ended}:null}
-  const i=info.get(cur);return{k:'y',s:ytOf(cur),t:+(i.t+(i.on?(performance.now()-i.at)/1e3:0)).toFixed(2),on:i.on}};
+  const i=info.get(cur);return{k:'y',s:i.id||ytOf(cur),t:+(i.t+(i.on?(performance.now()-i.at)/1e3:0)).toFixed(2),on:i.on}};
  const tell=()=>send(now()),ev=e=>{if(e.target.tagName!=='VIDEO'||e.target.closest('.mirror'))return;if(e.type==='play'||e.type==='playing')cur=e.target;if(e.target===cur)tell()};
  const EV=['play','playing','pause','seeked','ended'];
  const msg=e=>{const d=read(e);if(!d?.info)return;const f=frames().find(f=>f.contentWindow===e.source);if(!f)return;const i=info.get(f)||{t:0,on:false,at:0},was=i.on,p=i.t;
-  if(typeof d.info.currentTime==='number'){i.t=d.info.currentTime;i.at=performance.now()}if('playerState'in d.info)i.on=d.info.playerState===1;info.set(f,i);
+  if(typeof d.info.currentTime==='number'){i.t=d.info.currentTime;i.at=performance.now()}if(ID.test(d.info.videoData?.video_id||''))i.id=d.info.videoData.video_id;if('playerState'in d.info)i.on=d.info.playerState===1;info.set(f,i);
   if(i.on&&cur!==f){cur=f;tell()}else if(cur===f&&(was!==i.on||Math.abs(i.t-p)>3))tell()};
  EV.forEach(t=>document.addEventListener(t,ev,true));addEventListener('message',msg);
  cur=[...document.querySelectorAll('video')].find(v=>!v.paused&&!v.closest('.mirror'))||null;
