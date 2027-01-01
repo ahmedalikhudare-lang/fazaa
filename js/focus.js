@@ -24,9 +24,10 @@ function series(P){
  fr.append(el('img',{src:`https://i.ytimg.com/vi/${P[0][0]}/hqdefault.jpg`,alt:'',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل شرح العنبري',onclick:()=>go(0)}));
  return el('article',{class:'vid fo-v'},fr,el('h3',{},'شرح العنبري للفكرتين ورا بعض'),el('p',{class:'muted small'},`${all} دقيقة. اضغط مرة وحدة، وإذا خلص الأول يبدأ الثاني. من ترس يوتيوب خل السرعة 1.5 وتصير ${Math.round(all/1.5)} دقيقة.`),el('div',{class:'pick'},B))}
 export function focus(it){
- const H=(t,x,c)=>el(t,{class:c||null,html:tx(x)}),box=el('section',{class:'stack'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'3 أفكار من الوحدة الأولى. شف الشرح، وبعدها حل رسمات الاختبار بنفسك قبل ما تفتح الحل.')));
+ const H=(t,x,c)=>el(t,{class:c||null,html:tx(x)}),box=el('section',{class:'stack'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'الوحدة الثالثة بالآلة، و3 أفكار من الوحدة الأولى. شف الشرح، وبعدها حل بنفسك.')));
  json(it.data.src).then(d=>{const L=d.chapters.flatMap(c=>c.l);
   const an=series(F.filter(f=>f.s).flatMap(f=>{const l=L.find(l=>l.n===f.n);return[[...l.a,'علي العنبري',f.s]]}));
+  box.append(el('div',{class:'stack fo-i'},el('h3',{class:'uname'},'الوحدة الثالثة بالآلة، سؤال سؤال'),vid('unit3','الوحدة الثالثة بالآلة'),el('p',{class:'muted small'},'نموذج 22 كامل، 11 سؤال في 3 دقايق وربع. بعده حل نموذج 4/ب بنفس الخطوات.')));
   box.append(el('div',{class:'stack fo-i'},el('h3',{class:'uname'},'الفكرتين بمقطع واحد'),vid('idea','الفكرتين على رسمات الاختبار'),el('p',{class:'muted small'},'سؤال 9 وسؤال 10 بس، محلولة على رسمات الاختبار نفسها. دقيقتين ونص.')),
    ...F.map(f=>el('div',{class:'stack fo-i'},el('h3',{class:'uname'},el('bdi',{dir:'ltr'},f.n),' '+f.t),
    el('div',{class:'fo-g'},f.s?null:vid(f.v,f.t),
