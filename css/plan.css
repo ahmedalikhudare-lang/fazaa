@@ -32,3 +32,4 @@
 @media(prefers-reduced-motion:no-preference){.hd-n{animation:hdn .45s both}.hd-n .hd-l[pathLength]{stroke-dasharray:1;animation:hdl .9s both}}
 @keyframes hdn{from{opacity:0}}@keyframes hdl{from{stroke-dashoffset:1}}
 .fo-g{display:flex;flex-wrap:wrap;gap:20px;align-items:center}.fo-g>*{flex:1 1 260px;min-width:0}.fo-g .c4-f{flex:0 1 300px}.fo-q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;align-items:start}.fo-q summary{display:grid;gap:8px;justify-items:center}.fo-q img{width:100%;height:170px;object-fit:contain;background:#fff;border-radius:10px}.fo-q p{margin:4px 0;line-height:1.8}.fo-i h4{margin:0}
+.fo-v{max-width:720px}.fo-v .pick{grid-template-columns:repeat(2,1fr)}
