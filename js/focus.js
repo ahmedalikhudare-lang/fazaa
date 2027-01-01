@@ -17,15 +17,15 @@ const pic=p=>p[0]==='$'?el('b',{class:'fo-t',html:tx(p)}):el('img',{src:`data/ma
 function series(P){
  const fr=el('div',{class:'fr'}),T=P.map(([,t])=>{const[m,s]=t.split(':').map(Number);return m*60+s}),all=Math.round(T.reduce((a,b)=>a+b)/60);let f=null;
  const on=i=>B.forEach((b,n)=>b.setAttribute('aria-pressed',String(n===i)));
- const go=i=>{const rest=P.slice(i+1).map(p=>p[0]).join();f=el('iframe',{src:`https://www.youtube-nocookie.com/embed/${P[i][0]}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${rest?'&playlist='+rest:''}`,title:'الشروحات الأربعة',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin',onload:e=>ask(e.target,{event:'listening'})});fr.replaceChildren(f);on(i)};
+ const go=i=>{const rest=P.slice(i+1).map(p=>p[0]).join();f=el('iframe',{src:`https://www.youtube-nocookie.com/embed/${P[i][0]}?autoplay=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}${rest?'&playlist='+rest:''}`,title:'شرح العنبري',allow:'autoplay; encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin',onload:e=>ask(e.target,{event:'listening'})});fr.replaceChildren(f);on(i)};
  const B=P.map(([,t,who,what],i)=>el('button',{'aria-pressed':'false',onclick:()=>go(i)},el('b',{},`${i+1}. ${who}`),el('span',{},what),el('span',{},t)));
  const msg=e=>{if(f&&!f.isConnected)return removeEventListener('message',msg);if(!f||e.source!==f.contentWindow)return;const i=P.findIndex(p=>p[0]===read(e)?.info?.videoData?.video_id);if(i>=0)on(i)};addEventListener('message',msg);
- fr.append(el('img',{src:`https://i.ytimg.com/vi/${P[0][0]}/hqdefault.jpg`,alt:'',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل الشروحات الأربعة',onclick:()=>go(0)}));
- return el('article',{class:'vid fo-v'},fr,el('h3',{},'الشرح كامل: 4 شروحات ورا بعض'),el('p',{class:'muted small'},`${all} دقيقة. اضغط مرة وحدة، وكل ما خلص شرح يبدأ اللي بعده. من ترس يوتيوب خل السرعة 1.5 وتصير ${Math.round(all/1.5)} دقيقة.`),el('div',{class:'pick'},B))}
+ fr.append(el('img',{src:`https://i.ytimg.com/vi/${P[0][0]}/hqdefault.jpg`,alt:'',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل شرح العنبري',onclick:()=>go(0)}));
+ return el('article',{class:'vid fo-v'},fr,el('h3',{},'شرح العنبري للفكرتين ورا بعض'),el('p',{class:'muted small'},`${all} دقيقة. اضغط مرة وحدة، وإذا خلص الأول يبدأ الثاني. من ترس يوتيوب خل السرعة 1.5 وتصير ${Math.round(all/1.5)} دقيقة.`),el('div',{class:'pick'},B))}
 export function focus(it){
  const H=(t,x,c)=>el(t,{class:c||null,html:tx(x)}),box=el('section',{class:'stack'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'3 أفكار من الوحدة الأولى. شف الشرح، وبعدها حل رسمات الاختبار بنفسك قبل ما تفتح الحل.')));
  json(it.data.src).then(d=>{const L=d.chapters.flatMap(c=>c.l);
-  box.append(series(F.filter(f=>f.s).flatMap(f=>{const l=L.find(l=>l.n===f.n);return[[...l.a,'علي العنبري',f.s],[...l.h,'محمد الحربي',f.s]]})),...F.map(f=>el('div',{class:'stack fo-i'},el('h3',{class:'uname'},el('bdi',{dir:'ltr'},f.n),' '+f.t),
+  box.append(series(F.filter(f=>f.s).flatMap(f=>{const l=L.find(l=>l.n===f.n);return[[...l.a,'علي العنبري',f.s]]})),...F.map(f=>el('div',{class:'stack fo-i'},el('h3',{class:'uname'},el('bdi',{dir:'ltr'},f.n),' '+f.t),
    el('div',{class:'fo-g'},el('video',{class:'c4-f',src:`data/math/focus/${f.v}.mp4`,poster:`data/math/focus/${f.v}.webp`,controls:true,playsinline:'',preload:'none','aria-label':f.t}),
     el('div',{class:'ot-w'},el('h4',{},'الطريقة'),el('ol',{},f.w.map(x=>H('li',x))))),
    el('h4',{},f.s?'رسمات الاختبار نفسها':'خيارات الاختبار نفسها'),
