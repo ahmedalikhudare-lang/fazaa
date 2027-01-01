@@ -2,13 +2,17 @@
 import{el}from'./util.js';
 import{json,fail}from'./study.js';
 import{ask,read}from'./media.js';
+import{lesson}from'./course.js';
 import{tx}from'./mx.js';
 import'./outside.js';
 const F=[
 {n:'1-4',t:'المتباينة من الرسمة (سؤال 9)',v:'ineq',s:'المتباينة',w:['شف الخط: متصل يعني $≤$ أو $≥$، ومتقطع يعني $<$ أو $>$. كذا يروح خيارين.','خذ نقطة من داخل التظليل، وعوضها في الخيارين الباقية. اللي يطلع صح هو الجواب.','أسهل نقطة $(0,0)$ إذا كانت مظللة.'],
  q:[['q9a','خط متصل، و $(0,0)$ مظللة','$0≥0-5$ صح','$y≥x-5$','C','4أ و 7أ'],['q9b','خط متقطع، خذ $(6,6)$','$6+6>6$ صح','$x+y>6$','D','4ب و 5ب و 6أ و 7ب'],['q9c','خط متصل، خذ $(-2,0)$','$4(-2)+0≤-1$ صح','$4x+y≤-1$','A','5أ و 6ب']]},
 {n:'1-6',t:'القيمة العظمى والصغرى (سؤال 10)',v:'maxmin',s:'العظمى والصغرى',w:['خذ زوايا المنطقة المظللة بس، مو أي نقطة من داخلها.','اكتب الدالة في الآلة، واضغط CALC، وعوض كل زاوية: X وبعده Y.','العظمى أكبر ناتج، والصغرى أصغر ناتج. الخيارات ما تعوضها، تقارن فيها بس.'],
- q:[['q10a','$4x-3y$ عند $(0,0)$ و $(4,0)$ و $(0,2)$','0 و 16 و $-6$','العظمى 16، والصغرى $-6$','A / D','العظمى في 4أ و 7أ، والصغرى في 4ب و 7ب'],['q10b','$4x+3y$ عند $(4,0)$ و $(4,9)$ و $(1,9)$','16 و 43 و 31','العظمى 43، والصغرى 16','D / A','العظمى في 5أ و 6ب، والصغرى في 5ب و 6أ']]}];
+ q:[['q10a','$4x-3y$ عند $(0,0)$ و $(4,0)$ و $(0,2)$','0 و 16 و $-6$','العظمى 16، والصغرى $-6$','A / D','العظمى في 4أ و 7أ، والصغرى في 4ب و 7ب'],['q10b','$4x+3y$ عند $(4,0)$ و $(4,9)$ و $(1,9)$','16 و 43 و 31','العظمى 43، والصغرى 16','D / A','العظمى في 5أ و 6ب، والصغرى في 5ب و 6أ']]},
+{n:'1-2',t:'أي علاقة تمثل دالة (سؤال 7)',v:'func',w:['شف الرقم الأول بس من كل زوج، يعني $x$.','تكرر $x$ مع رقمين مختلفين؟ مو دالة.','ما تكرر ولا $x$؟ دالة. وتكرار $y$ عادي.'],
+ q:[['$(2,1),(2,5),(1,2),(3,6)$','الـ 2 تكررت: مرة مع 1 ومرة مع 5','','مو دالة','A','5ب و 6أ'],['$(2,1),(-2,5),(1,2),(3,5)$','الأوائل: 2 و $-2$ و 1 و 3، ولا واحد تكرر','الـ 5 تكررت في $y$، وهذا عادي','دالة، وهي الجواب','B','5ب و 6أ'],['$(2,1),(2,3),(1,2),(3,6)$','الـ 2 تكررت: مرة مع 1 ومرة مع 3','','مو دالة','C','5ب و 6أ']]}];
+const pic=p=>p[0]==='$'?el('b',{class:'fo-t',html:tx(p)}):el('img',{src:`data/math/focus/${p}.webp`,alt:'رسمة السؤال',loading:'lazy'});
 // الشروحات ورا بعض في مشغل واحد. يوتيوب نفسه ينقل للي بعده، والزر ينقلك لأي شرح
 function series(P){
  const fr=el('div',{class:'fr'}),T=P.map(([,t])=>{const[m,s]=t.split(':').map(Number);return m*60+s}),all=Math.round(T.reduce((a,b)=>a+b)/60);let f=null;
@@ -19,12 +23,12 @@ function series(P){
  fr.append(el('img',{src:`https://i.ytimg.com/vi/${P[0][0]}/hqdefault.jpg`,alt:'',onerror:e=>e.target.remove()}),el('button',{class:'play','aria-label':'شغّل الشروحات الأربعة',onclick:()=>go(0)}));
  return el('article',{class:'vid fo-v'},fr,el('h3',{},'الشرح كامل: 4 شروحات ورا بعض'),el('p',{class:'muted small'},`${all} دقيقة. اضغط مرة وحدة، وكل ما خلص شرح يبدأ اللي بعده. من ترس يوتيوب خل السرعة 1.5 وتصير ${Math.round(all/1.5)} دقيقة.`),el('div',{class:'pick'},B))}
 export function focus(it){
- const H=(t,x,c)=>el(t,{class:c||null,html:tx(x)}),box=el('section',{class:'stack'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'فكرتين من الوحدة الأولى. شف الشرح، وبعدها حل رسمات الاختبار بنفسك قبل ما تفتح الحل.')));
+ const H=(t,x,c)=>el(t,{class:c||null,html:tx(x)}),box=el('section',{class:'stack'},el('div',{},el('h2',{},it.title),el('p',{class:'muted'},'3 أفكار من الوحدة الأولى. شف الشرح، وبعدها حل رسمات الاختبار بنفسك قبل ما تفتح الحل.')));
  json(it.data.src).then(d=>{const L=d.chapters.flatMap(c=>c.l);
-  box.append(series(F.flatMap(f=>{const l=L.find(l=>l.n===f.n);return[[...l.a,'علي العنبري',f.s],[...l.h,'محمد الحربي',f.s]]})),...F.map(f=>el('div',{class:'stack fo-i'},el('h3',{class:'uname'},el('bdi',{dir:'ltr'},f.n),' '+f.t),
+  box.append(series(F.filter(f=>f.s).flatMap(f=>{const l=L.find(l=>l.n===f.n);return[[...l.a,'علي العنبري',f.s],[...l.h,'محمد الحربي',f.s]]})),...F.map(f=>el('div',{class:'stack fo-i'},el('h3',{class:'uname'},el('bdi',{dir:'ltr'},f.n),' '+f.t),
    el('div',{class:'fo-g'},el('video',{class:'c4-f',src:`data/math/focus/${f.v}.mp4`,poster:`data/math/focus/${f.v}.webp`,controls:true,playsinline:'',preload:'none','aria-label':f.t}),
     el('div',{class:'ot-w'},el('h4',{},'الطريقة'),el('ol',{},f.w.map(x=>H('li',x))))),
-   el('h4',{},'رسمات الاختبار نفسها'),
-   el('div',{class:'fo-q'},f.q.map(([p,a,b,c,l,m])=>el('details',{class:'rule'},el('summary',{},el('img',{src:`data/math/focus/${p}.webp`,alt:'رسمة السؤال',loading:'lazy'}),el('span',{},'شوف الحل')),
-    el('div',{class:'rb'},H('p',a),H('p',b),el('p',{class:'c4-a'},H('b',c),' ',el('bdi',{dir:'ltr'},`(${l})`)),el('p',{class:'muted small'},m))))))))}).catch(e=>{console.error(e);box.append(fail())});
+   el('h4',{},f.s?'رسمات الاختبار نفسها':'خيارات الاختبار نفسها'),
+   el('div',{class:'fo-q'},f.q.map(([p,a,b,c,l,m])=>el('details',{class:'rule'},el('summary',{},pic(p),el('span',{},'شوف الحل')),
+    el('div',{class:'rb'},H('p',a),b?H('p',b):null,el('p',{class:'c4-a'},H('b',c),' ',el('bdi',{dir:'ltr'},`(${l})`)),el('p',{class:'muted small'},m))))),f.s?null:el('div',{class:'ot-v'},lesson(L.find(l=>l.n===f.n),'a')))))}).catch(e=>{console.error(e);box.append(fail())});
  return box}
