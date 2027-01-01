@@ -95,6 +95,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center;justify-c
 .tabs a{flex:1 1 0;max-width:180px;height:52px;display:flex;align-items:center;justify-content:center;text-decoration:none;font-weight:700;font-size:clamp(12.5px,3.5vw,18px);color:#fff;background:var(--c2);border-radius:12px 12px 0 0;white-space:nowrap}
 .tabs a[aria-current]{background:var(--desk);color:var(--ink)}
 .tabs a:focus-visible{outline-color:#fff;outline-offset:-5px}
+.tabs:has(a:nth-child(6)){overflow-x:auto;scrollbar-width:none}.tabs:has(a:nth-child(6)) a{flex:1 0 auto;padding-inline:12px}
 .page{padding-block:clamp(22px,4vw,40px) 70px;min-height:46vh}
 [data-s] .ruled{background-attachment:local}
 [data-s=math] .ruled{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px}
