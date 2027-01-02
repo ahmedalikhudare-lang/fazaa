@@ -3,7 +3,7 @@ import{el,count,mmss,toast}from'./util.js';
 import{api}from'./api.js';
 import*as xp from'./xp.js';
 const N=n=>n.toLocaleString('en-US'),WHY={active:'عندك مضاعفة شغالة. استنى تخلص وبعدها اشتر.',used:'أخذت عرض اليوم. فيه عرض جديد بكرة.',poor:'نقاطك ما تكفي.',gone:'تغير السعر. شوف الأسعار الجديدة.'};
-const time=m=>m===60?'ساعة':count(m,'دقيقة','دقيقتين','دقايق','دقيقة'),clock=s=>(s>=3600?Math.floor(s/3600)+':':'')+mmss(s%3600*1e3);
+const time=m=>m===60?'ساعة':m===30?'نص ساعة':count(m,'دقيقة','دقيقتين','دقايق','دقيقة'),clock=s=>(s>=3600?Math.floor(s/3600)+':':'')+mmss(s%3600*1e3);
 export function shop(root){
  const have=el('b',{dir:'ltr'}),on=el('section',{class:'shn',hidden:true}),list=el('div',{class:'stack'},el('p',{class:'muted'},'لحظة'));let r=null,at=0,dead=false,busy=false,tick=[];
  root.append(el('div',{class:'in slim page stack'},el('h1',{},'المتجر'),el('p',{class:'mine'},'معك ',have,' نقطة'),on,list));
