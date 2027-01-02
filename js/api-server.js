@@ -37,6 +37,8 @@ export default async function(){
   mute:async(member,hours)=>must(await db.rpc('chat_mute',{member,hours})),
   watch:async videos=>must(await db.rpc('watch',{videos})),
   earn:async(answers,focus)=>must(await db.rpc('earn',{answers,focus})),
+  shop:async()=>must(await db.rpc('shop')),
+  buy:async(item,deal,price)=>must(await db.rpc('buy',{item,deal,price})),
   board:async today=>must(await db.rpc('board',{today})),
   pulse:async()=>must(await db.rpc('pulse')),
   duelNew:async(friend,test,questions,seconds)=>must(await db.rpc('duel_new',{friend,test,questions,seconds})),

@@ -29,7 +29,7 @@ const MOVES=[
  ['.score',[{opacity:0,transform:'scale(.2) rotate(-8deg)'},{opacity:1,transform:'none'}],800,POP,0],
  ['.miss li',up(24),480,OUT,60]];
 const ALL=MOVES.map(m=>m[0]).join(','),WORDS='.hero h1,.hero .txt p,.head h1,.quiz .q,.score+p,.boss h2,.item>div>h2,.bar2 h2,.cname h3,.tile.big>b,.choose .pq,.page>h1';
-const LIVE=/^#(chat|duel|study|pomodoro|admin|board)/;
+const LIVE=/^#(chat|duel|study|pomodoro|admin|board|shop)/;
 let keep=false,hot=performance.now()+6000,start=0,tapped=null;const done=new WeakSet();
 const wait=()=>Math.max(0,start-performance.now());
 // اللي تحت الشاشة ينتظر لين توصله

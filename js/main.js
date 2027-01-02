@@ -17,6 +17,7 @@ import*as together from'./together.js';
 import{jadwal,coming}from'./jadwal.js';
 import{ads}from'./ads.js';
 import{ticker,reel}from'./tiktok.js';
+import{shop}from'./shop.js';
 const root=document.documentElement,view=$('#view');if(DEV)import('./seen.js').catch(console.error);
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 const now=()=>location.hash.slice(1).split('-');
@@ -43,7 +44,7 @@ function home(){
   el('div',{class:'in home'},
    el('section',{class:'stats','aria-label':'وضعك'},next?stat('#'+next[0],'clock',el('b',{},when),el('span',{},'على '+subject(next[0]).long),'when'):null,stat('#board','flame',fn,ft,'fire'),stat('#board','cup',pt,el('span',{},'نقاطك'),'xpn')),
    ads(),reel(),
-   el('section',{class:'tiles','aria-label':'اختصارات'},tile('#duel','duel','تحدي صديقك',el('span',{},'نفس السؤال لكم، ومعكم مايك'),'big'),tile('#study','call','ذاكر مع خويك',el('span',{},'مكالمة صوت، وتشوف صفحته وهو يذاكر'),'big st'),tile('#board','cup','المتصدرين',el('span',{},'شوف ترتيبك')),tile('#pomodoro','clock','المؤقت',clock),tile('#chat','chat','الشات',talk)),
+   el('section',{class:'tiles','aria-label':'اختصارات'},tile('#duel','duel','تحدي صديقك',el('span',{},'نفس السؤال لكم، ومعكم مايك'),'big'),tile('#study','call','ذاكر مع خويك',el('span',{},'مكالمة صوت، وتشوف صفحته وهو يذاكر'),'big st'),tile('#board','cup','المتصدرين',el('span',{},'شوف ترتيبك')),tile('#shop','bag','المتجر',el('span',{},'ضاعف نقاطك لين ×10')),tile('#pomodoro','clock','المؤقت',clock),tile('#chat','chat','الشات',talk)),
    jad));
  content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible);jad.open(id=>has({id}));const on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
  const offs=[xp.watch(s=>{pt.textContent=s.total.toLocaleString('en-US')}),pulse.watch(()=>{const k=pulse.now();fn.textContent=k.n;ft.textContent=k.short}),pomo.watch(()=>{clock.textContent=pomo.S.on?'شغال، باقي '+mmss(pomo.left()):'ركز 25 وارتاح 5'}),
@@ -57,7 +58,7 @@ async function route(){
  if(!api.live)view.append(el('div',{class:'note'},el('div',{class:'in'},'معاينة للتصميم: السيرفر ما انربط للحين، فالتسجيل والشات يشتغلون على جهازك بس. أول حساب تسويه يصير أدمن.')));
  const box=el('div');let out;
  try{if(!api.me()){view.append(box);out=account.lock(box)}else if(s){view.append(box);out=await content.page(box,p,q)}
-  else if(p==='chat'){view.append(box);out=chat.page(box)}else if(p==='duel'){view.append(box);out=duel.page(box,q)}else if(p==='study'){view.append(box);out=together.page(box)}else if(p==='board'){view.append(box);out=xp.page(box)}else if(p==='pomodoro'){view.append(box);out=pomo.page(box)}
+  else if(p==='chat'){view.append(box);out=chat.page(box)}else if(p==='duel'){view.append(box);out=duel.page(box,q)}else if(p==='study'){view.append(box);out=together.page(box)}else if(p==='board'){view.append(box);out=xp.page(box)}else if(p==='shop'){view.append(box);out=shop(box)}else if(p==='pomodoro'){view.append(box);out=pomo.page(box)}
   else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
  }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}
  if(my!==turn){typeof out==='function'&&out();return}leave=typeof out==='function'?out:null}
