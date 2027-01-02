@@ -1,6 +1,6 @@
 import{el,store,mmss,two,count,digits,DEV}from'./util.js';
 import{SUBJECTS}from'./subjects.js';
-import{focus}from'./xp.js';
+import{focus,FOCUS}from'./xp.js';
 const K='fz-pomo',NAME={focus:'تركيز',short:'راحة قصيرة',long:'راحة طويلة'};
 export const S=Object.assign({phase:'focus',len:{focus:25,short:5,long:15},left:25*6e4,end:0,on:false,round:0,s:'',log:{}},store.get(K,{}));
 const save=()=>store.set(K,S),today=()=>{const d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
@@ -40,6 +40,6 @@ export function page(root){
   go.textContent=S.on?'وقّف':left()<total()?'كمّل':'ابدأ';lens_.forEach(b=>b._u());
   [...phases.children].forEach((b,i)=>b.setAttribute('aria-pressed',Object.keys(NAME)[i]===S.phase));[...subj.children].forEach((b,i)=>b.setAttribute('aria-pressed',SUBJECTS[i].id===S.s));
   dots.replaceChildren(...[1,2,3,4].map(i=>el('i',{class:i<=S.round?'on':''})));dots.setAttribute('aria-label',`خلصت ${S.round} من 4 جلسات`);
-  const m=S.log[today()]||0;sum.textContent=m?`ركزت اليوم ${count(m,'دقيقة','دقيقتين','دقايق','دقيقة')}.`:'كل أربع جلسات تركيز، تجيك راحة طويلة. وكل جلسة تكملها بـ 30 XP.'});
+  const m=S.log[today()]||0;sum.textContent=m?`ركزت اليوم ${count(m,'دقيقة','دقيقتين','دقايق','دقيقة')}.`:`كل أربع جلسات تركيز، تجيك راحة طويلة. وكل جلسة تكملها بـ ${FOCUS} XP.`});
  return()=>{gone=true;un();off?.()}}
 const lens_=[];

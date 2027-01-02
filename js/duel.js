@@ -5,7 +5,7 @@ import{ICON}from'./icons.js';
 import{SUBJECTS,subject}from'./subjects.js';
 import*as content from'./content.js';
 import*as quiz from'./quiz.js';
-import{gain,miss}from'./xp.js';
+import{gain}from'./xp.js';
 import*as pulse from'./pulse.js';
 import{voice}from'./voice.js';
 const{Q,P,save,kit}=quiz,TOP=20,SEC={math:75,phys:75,chem:45},N=quiz.N;
@@ -87,7 +87,7 @@ function room(root,id){
   body.replaceChildren(...[kit.figure(q),kit.lead(q),kit.title(q),o,el('div',{class:'row'},leaveB)].filter(Boolean));scrollTo(0,0)}
  function answer(i,q,qid,t,o){
   if(mine||d.r!==i)return;const ok=t===kit.right(q);mine={t,ok};kit.paint(o,q,t);
-  if(ok)xp+=gain(qid,q.pk);else{miss(qid,q.pk);if(!P.miss.includes(qid))P.miss.push(qid);save()}
+  if(ok)xp+=gain(qid,q.pk);else{if(!P.miss.includes(qid))P.miss.push(qid);save()}
   state.textContent=`ننتظر ${foe()} يجاوب.`;
   // النت يقطع؟ نعيد الإرسال لين يوصل أو يروح السؤال
   (async()=>{while(!over&&d.r===i&&d.st==='on'){try{return await take(await api.duelAnswer(id,i,ok))}catch(e){await new Promise(r=>setTimeout(r,900))}}})()}

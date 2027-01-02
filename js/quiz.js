@@ -1,7 +1,7 @@
 // الاختبارات: تلميح، ماني عارف، ليش، حفظ محلول، أرقام للتنقل، والغلط يرجع آخر الاختبار
 import{el,store,mix,count,say,ltr}from'./util.js';
 import{api}from'./api.js';
-import{gain,miss}from'./xp.js';
+import{gain,forgive}from'./xp.js';
 // كلام شاشة الاختبار. مادة الإنجليزي كلها بالإنجليزي، والباقي بالعربي
 const AR={tf:['صح','خطأ'],exit:'خروج',of:(a,b)=>`${a} من ${b}`,qof:(a,b)=>`سؤال ${a} من ${b}`,nums:'أرقام الأسئلة',mark:'محدد في الكتاب',why:'ليش؟ ',mem:'احفظ: ',tfq:'صح أو خطأ: ',
  hint:'تلميح',dunno:'ماني عارف',next:'السؤال التالي',prev:'السابق',res:'شوف نتيجتك',yes:'صح عليك',none:'ولا يهمك، هذا جوابه.',no:'غلط، شوف ليش.',none2:'ولا يهمك، هذا جوابه. بيرجع لك آخر الاختبار.',no2:'غلط، وبيرجع لك آخر الاختبار.',done:'جاوبت هذا السؤال.',
@@ -15,7 +15,7 @@ const EN={tf:['True','False'],exit:'Exit',of:(a,b)=>`${a} of ${b}`,qof:(a,b)=>`Q
  back:{quiz:'Back to tests',drill:'Back to practice',video:'Back to the lesson'},learn:n=>'Study: '+n,show:'Show the answers',hide:'Hide the answers',tell:'Say the answer to yourself, and then press any choice to see it.',ready:'I’m ready. Test me'};
 const speak=ids=>ids.length&&ids.every(i=>Q.get(i)?.en)?EN:AR,face=T=>T===EN?{dir:'ltr',lang:'en'}:{},named=(T,n)=>T===EN&&!ltr(n)?'English test':n;
 const K='fz-quiz';
-export const P=Object.assign({best:{},miss:[],run:null,learn:null,know:{},boss:{}},store.get(K,{}));
+export const P=Object.assign({best:{},miss:[],run:null,learn:null,know:{},boss:{},fix:{}},store.get(K,{}));
 export const save=()=>store.set(K,P);
 // بصمة السؤال من نصه وخياراته
 const print=q=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of q.q+'|'+(q.o?[...q.o].sort().join('|'):q.k)+'|'+(q.img||'')){const x=c.codePointAt(0);a=Math.imul(a^x,2654435761);b=Math.imul(b^x,1597334677)}return((a>>>0)*2097152+(b>>>11)).toString(36)};
@@ -24,6 +24,7 @@ export async function load(item){
  if(files.has(item.id))return files.get(item.id);
  const src=item.src||item.data?.src,d=src?await fetch(src,{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}):item.data.quiz;
  d.parts.forEach((p,i)=>{p.q.forEach((q,j)=>{q.id=`${item.id}|${i}|${q.at??j}`;q.html=d.html;q.mk=d.mk;q.en=d.en;q.from=p.t;q.pk=print(q);if(q.v!=null)q.word=`${item.id}|${p.id}|${q.v}`;Q.set(q.id,q)});boards(item,p)});
+ if(!P.fix[item.id]){P.fix[item.id]=1;const m=new Set(P.miss);d.parts.forEach(p=>p.q.forEach(q=>m.has(q.id)&&forgive(q.pk)));save()}
  files.set(item.id,d);return d}
 // أسئلة وصّل من كلمات القسم المحددة: من 3 إلى 5 كلمات في السؤال، ورقم ثابت لكل سؤال
 function boards(item,p){const ws=(p.words||[]).map((w,i)=>({w:w.w,en:w.en,m:w.m,key:`${item.id}|${p.id}|${i}`})).filter(w=>w.m);p.w=[];if(ws.length<3)return;
@@ -129,7 +130,7 @@ export function mini(ids,key){
  function ask(){const id=ids[k],q=Q.get(id),opts=choices(q,q.o?order(q):T.tf),tip=el('p',{class:'tip',hidden:true}),why=el('div',{class:'why',hidden:true,'aria-live':'polite'});put(tip,q.h||'',q);
   const hint=el('button',{class:'hint',onclick:()=>{tip.hidden=false;hint.disabled=true}},T.hint),dunno=el('button',{class:'dunno',onclick:()=>done(null)},T.dunno),pair=el('div',{class:'pair'},hint,dunno),
    next=el('button',{class:'main',hidden:true,onclick:()=>{k++;k<ids.length?ask():end();box.scrollIntoView({block:'nearest'})}},k===ids.length-1?T.res:T.next);
-  function done(t){const yes=t===right(q),xp=yes?gain(id,q.pk):(miss(id,q.pk),0);if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
+  function done(t){const yes=t===right(q),xp=yes?gain(id,q.pk):0;if(yes)ok++;note(id,yes);save();paint(opts,q,t);why.className='why'+(yes?' y':'');why.replaceChildren(...[el('b',{},yes?T.yes:t===null?T.none:T.no),plus(xp),...reason(q)].filter(Boolean));why.hidden=false;pair.hidden=true;next.hidden=false}
   for(const b of opts.children)b.onclick=()=>done(b._t);
   box.replaceChildren(...[el('p',{class:'muted small'},T.qof(k+1,ids.length)),lead(q),title(q,'p'),opts,pair,tip,why,next].filter(Boolean))}
  function end(){P.best[key]=Math.max(P.best[key]||0,ok);save();box.replaceChildren(el('p',{class:'q'},T.of(ok,ids.length)),el('p',{},ok===ids.length?T.full:T.saved),el('button',{onclick:()=>{k=ok=0;ask()}},T.redo))}
@@ -160,7 +161,7 @@ export async function run(root,items,s){
   let fresh=!done;
   // «التالي» قبل ما يجاوب: السؤال ينتظر دوره ولا يضيع
   function step(){if(fresh&&r.queue[0]===id&&r.queue.length>1){r.queue.push(r.queue.shift());const a=r.queue.filter(i=>!bad(i)),z=r.queue.filter(bad);r.queue=[...a,...z]}ask()}
-  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id,q.pk):(miss(id,q.pk),0);r.xp=(r.xp||0)+xp;
+  function answer(t){fresh=false;const yes=t===right(q),xp=yes?gain(id,q.pk):0;r.xp=(r.xp||0)+xp;
    if(yes){r.queue=r.queue.filter(i=>i!==id);if(!bad(id)){r.ok.push(id);known(q,true)}P.miss=P.miss.filter(i=>i!==id||bad(id))}
    else{if(!bad(id))r.bad.push(id);note(id,false);r.queue=[...r.queue.filter(i=>i!==id),id]}
    save();show(t,yes?T.yes:t===null?T.none2:T.no2,yes,xp);nums.replaceWith(nums=numbers());meter.firstChild.style.width=(r.ids.length-r.queue.length)/r.ids.length*100+'%'}

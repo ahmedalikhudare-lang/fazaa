@@ -16,6 +16,7 @@ import*as duel from'./duel.js';
 import*as together from'./together.js';
 import{jadwal,coming}from'./jadwal.js';
 import{ads}from'./ads.js';
+import{ticker,reel}from'./tiktok.js';
 const root=document.documentElement,view=$('#view');if(DEV)import('./seen.js').catch(console.error);
 const dark=()=>root.dataset.theme?root.dataset.theme==='dark':matchMedia('(prefers-color-scheme:dark)').matches;
 const now=()=>location.hash.slice(1).split('-');
@@ -38,10 +39,10 @@ function home(){
   fill=(on,off)=>shelf.replaceChildren(...[el('div',{class:'books'},on.map(book)),off.length?el('p',{class:'soon'},'تنزل قريب: '+off.map(s=>s.long).join('، ')):null].filter(Boolean));
  const stat=(h,ic,big,small,c)=>el('a',{class:'stat '+c,href:h},el('span',{class:'si',html:ICON[ic]}),big,small),pt=el('b',{dir:'ltr'}),fn=el('b',{}),ft=el('span',{});
  const tile=(h,ic,t,p,c='')=>el('a',{class:'tile '+c,href:h},el('span',{class:'ti',html:ICON[ic]}),el('b',{},t),p),clock=el('span',{}),talk=el('span',{});
- view.append(el('section',{class:'hero'},el('div',{class:'in'},el('div',{class:'txt'},el('h1',{},'الاختبارات قربت، ذاكر من المحدد'),el('p',{},'اختر مادتك وابدأ.')),shelf)),
+ view.append(ticker(),el('section',{class:'hero'},el('div',{class:'in'},el('div',{class:'txt'},el('h1',{},'الاختبارات قربت، ذاكر من المحدد'),el('p',{},'اختر مادتك وابدأ.')),shelf)),
   el('div',{class:'in home'},
    el('section',{class:'stats','aria-label':'وضعك'},next?stat('#'+next[0],'clock',el('b',{},when),el('span',{},'على '+subject(next[0]).long),'when'):null,stat('#board','flame',fn,ft,'fire'),stat('#board','cup',pt,el('span',{},'نقاطك'),'xpn')),
-   ads(),
+   ads(),reel(),
    el('section',{class:'tiles','aria-label':'اختصارات'},tile('#duel','duel','تحدي صديقك',el('span',{},'نفس السؤال لكم، ومعكم مايك'),'big'),tile('#study','call','ذاكر مع خويك',el('span',{},'مكالمة صوت، وتشوف صفحته وهو يذاكر'),'big st'),tile('#board','cup','المتصدرين',el('span',{},'شوف ترتيبك')),tile('#pomodoro','clock','المؤقت',clock),tile('#chat','chat','الشات',talk)),
    jad));
  content.items().then(a=>{const has=s=>a.some(i=>i.subject===s.id&&i.visible);jad.open(id=>has({id}));const on=SUBJECTS.filter(has);on.length?fill(on,SUBJECTS.filter(s=>!has(s))):fill(SUBJECTS,[])}).catch(()=>fill(SUBJECTS,[]));
@@ -52,7 +53,7 @@ function home(){
 let leave=null,turn=0;
 async function route(){
  const my=++turn;leave?.();leave=null;unread.check();pulse.beat();const[p,q]=now(),s=subject(p);
- if(s&&api.me())root.dataset.s=p;else delete root.dataset.s;view.replaceChildren();top();scrollTo(0,0);
+ if(s&&api.me())root.dataset.s=p;else delete root.dataset.s;view.replaceChildren();top();scrollTo(0,0);const dbl=api.me()&&xp.strip();if(dbl)view.append(dbl);
  if(!api.live)view.append(el('div',{class:'note'},el('div',{class:'in'},'معاينة للتصميم: السيرفر ما انربط للحين، فالتسجيل والشات يشتغلون على جهازك بس. أول حساب تسويه يصير أدمن.')));
  const box=el('div');let out;
  try{if(!api.me()){view.append(box);out=account.lock(box)}else if(s){view.append(box);out=await content.page(box,p,q)}
@@ -60,7 +61,7 @@ async function route(){
   else if(p==='account'){view.append(box);out=account.page(box,q)}else if(p==='admin'){view.append(box);out=await admin.page(box)}else out=home()
  }catch(e){console.error(e);view.append(el('div',{class:'in page'},el('p',{class:'err'},'صار خطأ في فتح الصفحة. حدّث وجرب مرة ثانية.')))}
  if(my!==turn){typeof out==='function'&&out();return}leave=typeof out==='function'?out:null}
-$('#foot').append(el('div',{class:'in'},el('p',{},'لا تنسونا من دعواتكم.'),el('button',{onclick:()=>hello()},'كلمة من أحمد'),el('button',{class:'day',onclick:()=>{$('#top .ic').click();scrollTo(0,0)}},'الوضع الليلي أو النهاري'),el('p',{class:'small'},'الخط: ثمانية')));
+$('#foot').append(ticker(),el('div',{class:'in'},el('p',{},'لا تنسونا من دعواتكم.'),el('button',{onclick:()=>hello()},'كلمة من أحمد'),el('button',{class:'day',onclick:()=>{$('#top .ic').click();scrollTo(0,0)}},'الوضع الليلي أو النهاري'),el('p',{class:'small'},'الخط: ثمانية')));
 $('[data-skip]').onclick=e=>{e.preventDefault();view.focus()};
 addEventListener('hashchange',route);api.onme(()=>{content.forget();pulse.beat();route();greet()});
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',top);route();greet();

@@ -317,7 +317,16 @@ h4{margin:0;font-size:17px}
 .bl .n{font:700 23px/1 FzD,Fz,serif;color:var(--soft)}.bl .nm{overflow-wrap:anywhere;line-height:1.4}.bl .pt{font-size:16px}.bl i{position:absolute;bottom:-1.5px;inset-inline-start:0;height:4px;background:var(--pen);border-radius:3px}
 .bl .me{background:var(--mark);color:light-dark(#16213e,#fff);border-radius:9px 9px 0 0}.bl .me .n{color:inherit}
 .how{background:var(--fill);border-radius:14px;padding:18px clamp(16px,3vw,24px);display:grid;gap:10px;margin-top:10px}.how h2{font-size:22px}.how ul{display:grid;gap:8px}.how li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:12px;align-items:baseline;line-height:1.6}.how li b{text-align:right}
-@media(prefers-reduced-motion:reduce){.xp{animation:none}}
+.dbx{display:flex;justify-content:center;align-items:center;gap:10px;min-height:44px;padding:5px 16px;background:#ffd21f;color:#16213e;text-decoration:none;font-weight:700;font-size:16px;line-height:1.4;position:relative;overflow:hidden}
+.dbx b{font:700 27px/1 FzD,Fz,serif;animation:dbx 1.6s ease-in-out infinite}
+.dbx::after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,#fff0 42%,#fffb 50%,#fff0 58%);transform:translateX(-100%);animation:dbs 3.2s ease-in-out infinite;pointer-events:none}
+@keyframes dbx{0%,55%,100%{transform:none}65%{transform:scale(1.3) rotate(-9deg)}78%{transform:scale(1.12) rotate(7deg)}}
+@keyframes dbs{0%,30%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+.popx{position:fixed;z-index:60;left:50%;top:34%;display:grid;justify-items:center;gap:4px;pointer-events:none;animation:popx 1.25s both}
+.popx b{font:700 92px/.95 FzD,Fz,serif;color:#ffd21f;-webkit-text-stroke:9px #16213e;paint-order:stroke fill}
+.popx span{background:#16213e;color:#4dffa0;font-weight:700;font-size:24px;line-height:1.3;border-radius:11px;padding:3px 16px}
+@keyframes popx{0%{opacity:0;transform:translate(-50%,40px) scale(.3) rotate(-14deg)}22%{opacity:1;transform:translate(-50%,0) scale(1.15) rotate(5deg)}34%,68%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-70px) scale(.8)}}
+@media(prefers-reduced-motion:reduce){.xp,.dbx b,.dbx::after{animation:none}.dbx::after{display:none}}
 
 /* قفل الموقع لغير المسجلين */
 .lock{padding-top:clamp(28px,6vw,64px);display:grid;gap:8px}.lock h1{font-size:clamp(30px,6vw,46px);line-height:1.25}.lock p{color:var(--soft)}.lock+.page{padding-top:26px}.lock+.page h1{font-size:24px}

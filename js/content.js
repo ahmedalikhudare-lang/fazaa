@@ -1,4 +1,5 @@
 // صفحة المادة: التحديد والشروحات والملخصات والتدريبات والاختبارات
+import{CLIPS,card}from'./tiktok.js';
 import{el,toast,DEV}from'./util.js';
 import{api,isAdmin}from'./api.js';
 import{KINDS,subject}from'./subjects.js';
@@ -27,6 +28,7 @@ FIXED.push({id:'kif-quiz',subject:'kif',kind:'quiz',title:'اختبار صفحا
 // تجربة في نسخة المطور بس: دروس الرياضيات اللي ما تنحل كاملة بالآلة
 if(DEV)FIXED.push({id:'math-focus',subject:'math',kind:'focus',title:'نقاط تركيزي',visible:true,fixed:true,data:{src:'data/math/lessons.json'}},{id:'math-out',subject:'math',kind:'out',title:'دروس برا الحاسبة',visible:true,fixed:true,data:{src:'data/math/lessons.json'}},{id:'math-calc4',subject:'math',kind:'calc4',title:'الوحدة الرابعة كلها بالآلة',visible:true,fixed:true,data:{}});
 // مراجعات الفصل، مقطع لكل مادة. الملف في data/vid، و tk رقمه في تيك توك
+FIXED.push(...CLIPS.map(c=>({id:'tt-'+c[4],subject:c[0],kind:'video',title:c[2],visible:true,fixed:true,data:{tt:c}})));
 FIXED.push(...[['phys','7723923564407164161',14],['chem','7723923347905596692',17],['math','7723923970780695828',13],['bio','7723924581865491733',18],['eng','7723924204432723220',6],['kif','7723924387329576212',9]].map(([subject,tk,m])=>({id:'tk-'+subject,subject,kind:'video',title:'مراجعة الفصل الأول كامل',visible:true,fixed:true,data:{vid:subject,tk,by:`حساب مصدر، ${m} ${m>10?'دقيقة':'دقايق'}`}})));
 let cache=null;export const items=async(fresh)=>cache&&!fresh?cache:cache=[...FIXED,...await api.items()];
 export const forget=()=>cache=null;
@@ -64,6 +66,6 @@ export async function page(root,id,part){
   if(mine[0].data.exam)return quiz.list(box,mine,id,t,mine,k.id);
   if(k.id==='drill'&&mine.some(i=>i.data.plain))return quiz.list(box,mine,id,t,pool,'drill');
   if(k.id==='drill')return box.append(...mine.map(i=>i.data.prob?problems(i,t):i.data.book?exam.words(i,t,id):drills(i,t,id)));
-  if(k.id==='video'){const[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src)];box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
+  if(k.id==='video'){const own=mine.filter(i=>i.data.tt),[big,plain]=[mine.filter(i=>i.data.src),mine.filter(i=>!i.data.src&&!i.data.tt)];if(own.length)box.append(el('div',{class:'vids'},own.map(i=>card(i.data.tt))));box.append(...big.map(i=>(i.data.course?course:i.data.sets?lessons:chapters)(i,t)),...(plain.length?[el('div',{class:'vids'},plain.map(video(t)))]:[]));return}
   box.append(el('div',{class:'stack'},mine.map(i=>i.data.book?exam.marked(i,t):i.data.src?(i.data.laws?notes:i.data.papers?papers:i.data.solved?solved:i.data.marks?marks:k.id==='sum'?i.data.sheet?sheet:notes:spec)(i,t):doc(t)(i))))}
  await draw()}
